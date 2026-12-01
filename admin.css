@@ -21,6 +21,6 @@
 @media(max-width:450px){.login-page{padding:10px}.login-form-panel{padding:30px 22px}.login-mobile-brand{margin-bottom:34px}.login-form-heading h1{font-size:31px}}
 
 /* Official MaiSpa logo integration */
-.brand{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 12px 20px}.brand-logo{display:block;width:min(100%,150px);height:auto;object-fit:contain;background:#000;border-radius:8px}.brand-caption{font-size:9px;letter-spacing:2px;color:#bda16b;font-weight:700}
+.brand{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 12px 20px}.brand-logo{display:block;width:min(100%,190px);height:auto;object-fit:contain;background:#000;border-radius:8px}.brand-caption{font-size:9px;letter-spacing:2px;color:#bda16b;font-weight:700}
 
-.login-logo{display:block;width:190px;max-width:100%;height:auto;background:#000;border-radius:8px}.login-brand-top{justify-content:flex-start}
+.login-logo{display:block;width:250px;max-width:100%;height:auto;background:#000;border-radius:8px}.login-mobile-logo{display:block;width:220px;max-width:100%;height:auto;border-radius:8px}.login-brand-top{justify-content:flex-start}
