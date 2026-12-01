@@ -77,6 +77,50 @@ async function api(req,env,url){
    const rows=await env.DB.prepare('SELECT * FROM seo_settings').all();return json({settings:rows.results});
  }
  
+ 
+ // Operational APIs: CRM, treatments, bookings, transactions and treatment history
+ if(url.pathname==='/api/customers'&&(req.method==='GET'||req.method==='POST')){
+  const p=await requireUser(req,env,req.method==='GET'?'crm_read':'crm');if(p.error)return p.error;
+  if(req.method==='GET'){const rows=await env.DB.prepare('SELECT * FROM customers ORDER BY name LIMIT 1000').all();return json({customers:rows.results})}
+  const b=await req.json(),id=uuid(),name=String(b.name||'').trim(),phone=String(b.phone||'').trim();if(!name||!phone)return json({error:'Name and phone required'},400);
+  try{await env.DB.prepare('INSERT INTO customers(id,name,phone,email,notes) VALUES(?,?,?,?,?)').bind(id,name,phone,String(b.email||''),String(b.notes||'')).run();await audit(env.DB,p.user.id,'customer_created',id);return json({customer:{id,name,phone,email:b.email||'',notes:b.notes||''}},201)}catch(e){return json({error:'Customer with this phone may already exist'},409)}
+ }
+ if(url.pathname.startsWith('/api/customers/')&&req.method==='PATCH'){
+  const p=await requireUser(req,env,'crm');if(p.error)return p.error;const id=url.pathname.split('/').pop(),b=await req.json();await env.DB.prepare('UPDATE customers SET name=?,phone=?,email=?,notes=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(String(b.name||''),String(b.phone||''),String(b.email||''),String(b.notes||''),id).run();await audit(env.DB,p.user.id,'customer_updated',id);return json({ok:true});
+ }
+ if(url.pathname.startsWith('/api/customers/')&&req.method==='DELETE'){
+  const p=await requireUser(req,env,'crm');if(p.error)return p.error;const id=url.pathname.split('/').pop();await env.DB.prepare('DELETE FROM customers WHERE id=?').bind(id).run();await audit(env.DB,p.user.id,'customer_deleted',id);return json({ok:true});
+ }
+ if(url.pathname==='/api/treatments'&&(req.method==='GET'||req.method==='POST')){
+  const p=await requireUser(req,env,req.method==='GET'?'dashboard':'treatments');if(p.error)return p.error;
+  if(req.method==='GET'){const rows=await env.DB.prepare('SELECT * FROM treatments ORDER BY name').all();return json({treatments:rows.results})}
+  const b=await req.json(),id=uuid();if(!String(b.name||'').trim())return json({error:'Treatment name required'},400);await env.DB.prepare('INSERT INTO treatments(id,name,description,price,duration,active) VALUES(?,?,?,?,?,?)').bind(id,String(b.name).trim(),String(b.description||''),Math.max(0,Number(b.price||0)),Math.max(0,Number(b.duration||0)),b.active===false?0:1).run();await audit(env.DB,p.user.id,'treatment_created',id);return json({id},201)
+ }
+ if(url.pathname.startsWith('/api/treatments/')&&req.method==='PATCH'){
+  const p=await requireUser(req,env,'treatments');if(p.error)return p.error;const id=url.pathname.split('/').pop(),b=await req.json();await env.DB.prepare('UPDATE treatments SET name=?,description=?,price=?,duration=?,active=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(String(b.name||''),String(b.description||''),Math.max(0,Number(b.price||0)),Math.max(0,Number(b.duration||0)),b.active===false?0:1,id).run();await audit(env.DB,p.user.id,'treatment_updated',id);return json({ok:true});
+ }
+ if(url.pathname.startsWith('/api/treatments/')&&req.method==='DELETE'){
+  const p=await requireUser(req,env,'treatments');if(p.error)return p.error;const id=url.pathname.split('/').pop();await env.DB.prepare('UPDATE treatments SET active=0 WHERE id=?').bind(id).run();await audit(env.DB,p.user.id,'treatment_archived',id);return json({ok:true});
+ }
+ if(url.pathname==='/api/bookings'&&(req.method==='GET'||req.method==='POST')){
+  const p=await requireUser(req,env,req.method==='GET'?'bookings':'bookings');if(p.error)return p.error;
+  if(req.method==='GET'){const from=url.searchParams.get('from')||new Date(Date.now()-86400000).toISOString(),to=url.searchParams.get('to')||new Date(Date.now()+31*86400000).toISOString();const rows=await env.DB.prepare('SELECT * FROM bookings WHERE start_at>=? AND start_at<=? ORDER BY start_at').bind(from,to).all();return json({bookings:rows.results})}
+  const b=await req.json(),id=uuid();if(!b.customer_name||!b.customer_phone||!b.treatment_name||!b.start_at)return json({error:'Customer, phone, treatment and start time required'},400);await env.DB.prepare('INSERT INTO bookings(id,customer_id,customer_name,customer_phone,treatment_id,treatment_name,therapist,start_at,duration,price,status,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,b.customer_id||null,String(b.customer_name),String(b.customer_phone),b.treatment_id||null,String(b.treatment_name),String(b.therapist||''),String(b.start_at),Number(b.duration||0),Number(b.price||0),String(b.status||'pending'),String(b.notes||'')).run();await audit(env.DB,p.user.id,'booking_created',id);return json({id},201)
+ }
+ if(url.pathname.startsWith('/api/bookings/')&&req.method==='PATCH'){
+  const p=await requireUser(req,env,'bookings');if(p.error)return p.error;const id=url.pathname.split('/').pop(),b=await req.json();const current=await env.DB.prepare('SELECT * FROM bookings WHERE id=?').bind(id).first();if(!current)return json({error:'Booking not found'},404);const fields={...current,...b};await env.DB.prepare('UPDATE bookings SET customer_id=?,customer_name=?,customer_phone=?,treatment_id=?,treatment_name=?,therapist=?,start_at=?,duration=?,price=?,status=?,notes=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(fields.customer_id||null,fields.customer_name,fields.customer_phone,fields.treatment_id||null,fields.treatment_name,fields.therapist||'',fields.start_at,Number(fields.duration||0),Number(fields.price||0),fields.status||'pending',fields.notes||'',id).run();await audit(env.DB,p.user.id,'booking_updated',id);return json({ok:true});
+ }
+ if(url.pathname.startsWith('/api/bookings/')&&req.method==='DELETE'){
+  const p=await requireUser(req,env,'bookings');if(p.error)return p.error;const id=url.pathname.split('/').pop();await env.DB.prepare('UPDATE bookings SET status=? WHERE id=?').bind('cancelled',id).run();await audit(env.DB,p.user.id,'booking_cancelled',id);return json({ok:true});
+ }
+ if(url.pathname==='/api/transactions'&&(req.method==='GET'||req.method==='POST')){
+  const p=await requireUser(req,env,'checkout');if(p.error)return p.error;
+  if(req.method==='GET'){const rows=await env.DB.prepare('SELECT * FROM transactions ORDER BY created_at DESC LIMIT 300').all();return json({transactions:rows.results.map(x=>({...x,items:JSON.parse(x.items_json||'[]')}))})}
+  const b=await req.json(),id=uuid(),items=Array.isArray(b.items)?b.items:[],subtotal=items.reduce((sum,x)=>sum+Math.max(0,Number(x.price||0)),0),discount=Math.min(subtotal,Math.max(0,Number(b.discount||0))),tip=Math.max(0,Number(b.tip||0)),total=subtotal-discount+tip;const method=String(b.method||'cash').toLowerCase();if(!['cash','card','voucher','other'].includes(method))return json({error:'Invalid payment method'},400);if(method==='card'&&!b.terminal_confirmed)return json({error:'Card payment must be confirmed at terminal before recording'},400);await env.DB.prepare('INSERT INTO transactions(id,customer_id,customer_name,items_json,subtotal,discount,tip,total,method,status,terminal_reference) VALUES(?,?,?,?,?,?,?,?,?,?,?)').bind(id,b.customer_id||null,String(b.customer_name||'Walk-in'),JSON.stringify(items),subtotal,discount,tip,total,method,'recorded',String(b.terminal_reference||'')).run();if(b.customer_id){for(const x of items){await env.DB.prepare('INSERT INTO treatment_history(id,customer_id,treatment_name,therapist,date,duration,price,notes) VALUES(?,?,?,?,?,?,?,?)').bind(uuid(),b.customer_id,String(x.name),String(b.therapist||''),new Date().toISOString().slice(0,10),Number(x.duration||0),Number(x.price||0),'Transaction '+id).run()}}await audit(env.DB,p.user.id,'transaction_recorded',id,{method,total});return json({id,total},201)
+ }
+ if(url.pathname.startsWith('/api/customers/')&&url.pathname.endsWith('/history')&&req.method==='GET'){
+  const p=await requireUser(req,env,'crm_read');if(p.error)return p.error;const id=url.pathname.split('/')[3];const rows=await env.DB.prepare('SELECT * FROM treatment_history WHERE customer_id=? ORDER BY date DESC').bind(id).all();return json({history:rows.results});
+ }
  return json({error:'Not found'},404);
 }
 export default {async fetch(req,env){
