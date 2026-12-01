@@ -41,7 +41,7 @@ The repository now includes a Worker authentication backend, D1 schema migration
 - Receptionist, Therapist, Accounts: preset permissions.
 - Custom: granular permissions JSON.
 
-Staff usernames are unique. Passwords are PBKDF2-HMAC-SHA256 with 310,000 iterations and per-user salts; session tokens are random and stored hashed, sessions use Secure/HttpOnly/SameSite=Strict cookies, CSRF tokens, rate-limited login attempts, and audit entries. API authorization checks are server-side. The current public admin modules still contain localStorage prototype features; those are not yet migrated to D1 and should not be used for real customer data.
+Staff usernames are unique. Passwords are PBKDF2-HMAC-SHA256 with 310,000 iterations and per-user salts; session tokens are random and stored hashed, sessions use Secure/HttpOnly/SameSite=Strict cookies, CSRF tokens, rate-limited login attempts, and audit entries. API authorization checks are server-side. Temporary-password accounts are routed through a forced password-change page, and password reset revokes sessions. Staff management includes create account, enable/disable, role assignment at creation, and admin password reset. The current custom-permission form accepts a JSON permission map. The current public admin modules still contain localStorage prototype features; those are not yet migrated to D1 and should not be used for real customer data.
 
 ## Admin
 - Admin URL: `/admin.html` (section deep links supported, e.g. `/admin.html?section=crm` or `?section=checkout`)
