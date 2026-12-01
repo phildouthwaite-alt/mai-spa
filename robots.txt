@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /login.html
+Disallow: /bootstrap.html
+Disallow: /change-password.html
+Sitemap: https://maispa.eu/sitemap.xml
