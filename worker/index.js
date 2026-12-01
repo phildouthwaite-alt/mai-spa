@@ -79,6 +79,23 @@ async function api(req,env,url){
  
  
  // Operational APIs: CRM, treatments, bookings, transactions and treatment history
+ // Gift voucher configuration and issuance
+ if(url.pathname==='/api/vouchers/settings'&&req.method==='GET'){
+  const p=await requireUser(req,env,'vouchers');if(p.error)return p.error;const row=await env.DB.prepare('SELECT * FROM voucher_settings WHERE id=1').first();return json({settings:row});
+ }
+ if(url.pathname==='/api/vouchers/settings'&&req.method==='PUT'){
+  const p=await requireUser(req,env,'vouchers');if(p.error)return p.error;const b=await req.json();const amount=Number(b.amount);if(!Number.isFinite(amount)||amount<=0)return json({error:'Voucher amount must be greater than zero'},400);
+  await env.DB.prepare('INSERT INTO voucher_settings(id,amount,description,active,updated_at) VALUES(1,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET amount=excluded.amount,description=excluded.description,active=excluded.active,updated_at=CURRENT_TIMESTAMP').bind(amount,String(b.description||'Thai Massage & Therapy'),b.active?1:0).run();await audit(env.DB,p.user.id,'voucher_settings_updated',null,{amount,active:!!b.active});return json({ok:true});
+ }
+ if(url.pathname==='/api/vouchers'&&req.method==='GET'){
+  const p=await requireUser(req,env,'vouchers');if(p.error)return p.error;const rows=await env.DB.prepare('SELECT * FROM gift_vouchers ORDER BY issued_at DESC LIMIT 300').all();return json({vouchers:rows.results});
+ }
+ if(url.pathname==='/api/vouchers'&&req.method==='POST'){
+  const p=await requireUser(req,env,'vouchers');if(p.error)return p.error;const b=await req.json(),settings=await env.DB.prepare('SELECT * FROM voucher_settings WHERE id=1').first();if(!settings||!settings.active)return json({error:'Gift vouchers are disabled'},403);
+  const count=Math.max(1,Math.min(50,Number(b.quantity||1)));const issued=[];
+  for(let i=0;i<count;i++){const id=uuid(),code='MAI-'+hex(crypto.getRandomValues(new Uint8Array(5))).toUpperCase();await env.DB.prepare('INSERT INTO gift_vouchers(id,code,amount,purchaser_name,purchaser_phone,recipient_name,message) VALUES(?,?,?,?,?,?,?)').bind(id,code,settings.amount,String(b.purchaser_name||''),String(b.purchaser_phone||''),String(b.recipient_name||''),String(b.message||'')).run();issued.push({id,code,amount:settings.amount})}
+  await audit(env.DB,p.user.id,'gift_vouchers_issued',null,{quantity:count,amount:settings.amount});return json({vouchers:issued},201)
+ }
  if(url.pathname==='/api/customers'&&(req.method==='GET'||req.method==='POST')){
   const p=await requireUser(req,env,req.method==='GET'?'crm_read':'crm');if(p.error)return p.error;
   if(req.method==='GET'){const rows=await env.DB.prepare('SELECT * FROM customers ORDER BY name LIMIT 1000').all();return json({customers:rows.results})}
