@@ -36,7 +36,7 @@ async function api(req,env,url){
  if(url.pathname==='/api/analytics/track'&&req.method==='POST'){
    if(!sameOrigin(req))return json({error:'Invalid origin'},403);
    let body={};try{body=await req.json()}catch{return json({error:'Invalid JSON'},400)}
-   const page=String(body.page||'/').slice(0,160).replace(/[^a-zA-Z0-9/_?&=-]/g,'');
+   const page=String(body.page||'/').slice(0,160).replace(/[^a-zA-Z0-9/._?&=-]/g,'');
    const visitor=String(body.visitor||'').slice(0,120);if(!visitor)return json({ok:true});
    const ref=String(body.referrer||'').slice(0,300);let source='direct';
    if(ref){try{const host=new URL(ref).hostname.toLowerCase();if(/google|bing|yahoo|duckduckgo/.test(host))source='search';else if(/facebook|instagram|tiktok|youtube|whatsapp/.test(host))source='social';else source='referral'}catch{}}
