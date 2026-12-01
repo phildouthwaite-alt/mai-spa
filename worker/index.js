@@ -48,7 +48,7 @@ async function api(req,env,url){
  }
  if(url.pathname==='/api/analytics/summary'&&req.method==='GET'){
    const c=await requireUser(req,env,'reports');if(c.error)return c.error;
-   const days=Math.max(1,Math.min(365,Number(url.searchParams.get('days')||30)));
+   const days=Math.max(1,Math.min(365,Number(url.searchParams.get('days')||30)));const bucket=url.searchParams.get('bucket')||'day';
    const since=new Date(Date.now()-days*86400000).toISOString().slice(0,10);
    const groupExpr=bucket==='week' ? "strftime('%Y-%W',day)" : bucket==='month' ? "substr(day,1,7)" : 'day';const daily=await env.DB.prepare('SELECT '+groupExpr+' AS day,SUM(views) views FROM analytics_daily WHERE day>=? GROUP BY day ORDER BY day').bind(since).all();
    const visitors=await env.DB.prepare('SELECT day,COUNT(*) visitors FROM analytics_visitors WHERE day>=? GROUP BY day ORDER BY day').bind(since).all();
