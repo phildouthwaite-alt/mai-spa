@@ -14,6 +14,12 @@ MaiSpa website hosted on Cloudflare Worker static assets and connected to the Gi
 
 All public pages are separate HTML pages with shared brand navigation and styles. `pages.css` styles individual layouts. The homepage treatment CTA links to the dedicated Treatments page.
 
+## Admin security — required before use
+
+Protect the admin using **Cloudflare Zero Trust Access**. Create a self-hosted application for hostname `maispa.eu` and path `/admin.html*` (cover `/admin*` if possible), then create an Allow policy limited to the owner email address(es) using one-time PIN/email authentication. Do not use an Everyone policy. Verify access from a private/incognito browser: unauthorised visitors should be blocked and the owner should receive the Access login challenge. This edge protection is not configured by repository code and must be completed in the Cloudflare dashboard.
+
+Until this policy is active and the secure backend is built, do not enter real customer/booking/payment information. The current admin is a browser-local prototype; Access protects the page, but it does not turn localStorage into secure shared storage.
+
 ## Admin
 - Admin URL: `/admin.html` (section deep links supported, e.g. `/admin.html?section=crm` or `?section=checkout`)
 - The admin dashboard contains treatments/prices, voucher settings, homepage content, gallery preview, contact/hours, CRM, bookings placeholder, checkout prototype, and settings.
