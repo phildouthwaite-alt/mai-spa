@@ -1,22 +1,27 @@
-# MaiSpa — development website
+# MaiSpa — website and admin prototype
 
-Static, responsive first-stage homepage for MaiSpa Thai Massage & Therapy.
+MaiSpa website hosted on Cloudflare Worker static assets and connected to the GitHub repository.
 
-## Cloudflare Pages
-- Production branch: main
-- Framework preset: None
-- Build command: leave blank
-- Build output directory: /
-- No custom domain is required; Cloudflare will assign a temporary *.pages.dev address.
+## Public website pages
+- `index.html` — Home
+- `story.html` — Our Story
+- `treatments.html` — Treatments
+- `prices.html` — Prices
+- `vouchers.html` — Gift Vouchers
+- `gallery.html` — Gallery
+- `contact.html` — Contact
+- `booking.html` — Book Now (booking backend not yet connected)
 
-The current site is a visual prototype. Treatment prices, contact details, location, social links and booking functionality are placeholders and must be confirmed before launch.
+All pages use shared brand styles and navigation; `pages.css` styles the individual page layouts.
 
-## Admin prototype
-- Open `admin.html` to access the development admin dashboard.
-- Prototype sections: dashboard, treatment editor, homepage content, gallery preview, contact details/opening hours, bookings placeholder, settings.
-- The current prototype saves data in browser localStorage only. It is not authenticated, not shared between browsers/devices, and does not update the public homepage yet. Do not use it for real customer or booking data.
-- Before operational use, implement secure authentication, shared database, content API, image storage, and booking backend.
+## Admin
+- Admin URL: `/admin.html`
+- The admin dashboard contains treatments/prices, voucher settings, homepage content, gallery preview, contact/hours, CRM, bookings placeholder, checkout prototype, and settings.
+- Current admin data is saved in browser localStorage only. It is not authenticated, shared across devices, or connected to the public pages. It is not safe for real customer data or real payment use.
+- **Admin-to-website content publishing is not yet connected.** Next required work: secure admin authentication, Cloudflare D1 (or another shared database), Worker API endpoints, data access rules, content publishing integration, booking system, and payment integration. Cloudflare bindings/configuration must be set up in the Cloudflare dashboard before those backend features can run.
 
+## Launch content still needs confirmation
+Treatment names, prices, durations, location, phone/WhatsApp, opening hours, social links and booking workflow currently contain placeholders or illustrative sample content and should be confirmed before commercial use.
 
-## Customer CRM prototype
-The admin now includes a browser-local Customer CRM prototype: phone/name lookup, customer profiles, duplicate phone matching, editing/deleting prototype records, and treatment history entries (date, service, therapist, duration, amount paid, notes). Data is stored in localStorage only. Do not use real customer information; the CRM is not secure, shared, or backed up. Operational launch requires authentication, secure server/database, access controls, retention/privacy rules, and automatic booking-to-customer matching.
+## Deployment
+The connected Cloudflare Worker is `mai-spa-preview`; the production custom domains are configured in Cloudflare. GitHub main-branch changes are expected to trigger deployment through the connected deployment setup, but each deployment should be checked in Cloudflare.
