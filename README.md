@@ -29,9 +29,9 @@ The repository now includes a Worker authentication backend, D1 schema migration
 2. Run `migrations/0001_auth.sql` against that database.
 3. Copy the D1 database ID into `wrangler.toml` in place of `REPLACE_WITH_D1_DATABASE_ID`.
 4. Configure the Worker static-assets binding `ASSETS` and D1 binding `DB`; confirm the deployment uses `worker/index.js` as entry point and the static asset directory is the repository root with backend/migrations/config excluded.
-5. Set Worker secret `BOOTSTRAP_SECRET` to a long random value.
+5. Set Worker secret `BOOTSTRAP_SECRET` to a long random value. (The one-time owner setup page is `/bootstrap.html`.)
 6. Deploy the Worker with the custom domains `maispa.eu` and `www.maispa.eu` assigned to the Worker. Confirm API routes are handled by Worker, not only static hosting.
-7. Bootstrap the first owner using the one-time endpoint `POST /api/auth/bootstrap`, header `X-Bootstrap-Secret`, and JSON `{ "username": "...", "password": "...", "role": "owner" }`. This endpoint refuses if any user already exists. Remove/rotate the bootstrap secret after the owner is created.
+7. Visit `/bootstrap.html` and create the first owner account using the secret set in Worker secrets. The bootstrap endpoint refuses if any user already exists. Remove the bootstrap page from public assets or leave it (the endpoint is permanently locked after first user); rotate/remove the bootstrap secret after owner creation.
 8. Test login, logout, session expiry, rate limiting, owner-only actions, permission restrictions and staff disabling in a private browser. Verify disabled staff sessions no longer work.
 9. Add Cloudflare Access as an optional additional layer if desired, but it must not prevent staff username/password login for authorised staff.
 
