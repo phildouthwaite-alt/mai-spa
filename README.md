@@ -26,7 +26,7 @@ The repository now includes a Worker authentication backend, D1 schema migration
 
 ### Cloudflare deployment checklist
 1. Create a D1 database named `mai-spa-db` in Cloudflare.
-2. Run `migrations/0001_auth.sql` against that database.
+2. Run `migrations/0001_auth.sql` against that database. After the SEO/analytics build, also run `migrations/0002_seo_analytics.sql`.
 3. Copy the D1 database ID into `wrangler.toml` in place of `REPLACE_WITH_D1_DATABASE_ID`.
 4. Configure the Worker static-assets binding `ASSETS` and D1 binding `DB`; confirm the deployment uses `worker/index.js` as entry point and the static asset directory is the repository root with backend/migrations/config excluded.
 5. Set Worker secret `BOOTSTRAP_SECRET` to a long random value. (The one-time owner setup page is `/bootstrap.html`.)
@@ -42,6 +42,14 @@ The repository now includes a Worker authentication backend, D1 schema migration
 - Custom: granular permissions JSON.
 
 Staff usernames are unique. Passwords are PBKDF2-HMAC-SHA256 with 310,000 iterations and per-user salts; session tokens are random and stored hashed, sessions use Secure/HttpOnly/SameSite=Strict cookies, CSRF tokens, rate-limited login attempts, and audit entries. API authorization checks are server-side. Temporary-password accounts are routed through a forced password-change page, and password reset revokes sessions. Staff management includes create account, enable/disable, role assignment at creation, and admin password reset. The current custom-permission form accepts a JSON permission map. The current public admin modules still contain localStorage prototype features; those are not yet migrated to D1 and should not be used for real customer data.
+
+## SEO Studio and analytics
+- SEO Studio is added to the admin with per-page title, description, canonical URL, Open Graph title/description/image, preview and checklist scoring.
+- The Worker applies saved SEO metadata when serving public HTML pages. Settings are stored in D1 and require the `settings` permission (Owner by default).
+- A privacy-conscious analytics tracker asks visitors to accept or reject analytics before tracking. It stores aggregate page-view counts and hashed anonymous visitor IDs only; no names, emails or phone numbers are collected.
+- Analytics reports include total page views, distinct anonymous visitors across the selected period, top pages, traffic source categories, devices, and daily/weekly/monthly chart modes. Analytics requires the `reports` permission.
+- Run `migrations/0002_seo_analytics.sql` in Cloudflare D1 Console before deployment of the new modules. The tracker will not work until this migration is applied.
+- `sitemap.xml` and `robots.txt` are included. Submit `https://maispa.eu/sitemap.xml` in Google Search Console after deployment. SEO controls do not guarantee ranking or immediate indexing.
 
 ## Admin
 - Admin URL: `/admin.html` (section deep links supported, e.g. `/admin.html?section=crm` or `?section=checkout`)
