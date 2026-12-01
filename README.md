@@ -20,6 +20,29 @@ Protect the admin using **Cloudflare Zero Trust Access**. Create a self-hosted a
 
 Until this policy is active and the secure backend is built, do not enter real customer/booking/payment information. The current admin is a browser-local prototype; Access protects the page, but it does not turn localStorage into secure shared storage.
 
+## Secure multi-user admin — setup before operational use
+
+The repository now includes a Worker authentication backend, D1 schema migration, login page, staff management UI and role/permission API. **This is code committed to GitHub, not yet deployed/configured in Cloudflare.** Do not use real customer data until setup and tests are completed.
+
+### Cloudflare deployment checklist
+1. Create a D1 database named `mai-spa-db` in Cloudflare.
+2. Run `migrations/0001_auth.sql` against that database.
+3. Copy the D1 database ID into `wrangler.toml` in place of `REPLACE_WITH_D1_DATABASE_ID`.
+4. Configure the Worker static-assets binding `ASSETS` and D1 binding `DB`; confirm the deployment uses `worker/index.js` as entry point and the static asset directory is the repository root with backend/migrations/config excluded.
+5. Set Worker secret `BOOTSTRAP_SECRET` to a long random value.
+6. Deploy the Worker with the custom domains `maispa.eu` and `www.maispa.eu` assigned to the Worker. Confirm API routes are handled by Worker, not only static hosting.
+7. Bootstrap the first owner using the one-time endpoint `POST /api/auth/bootstrap`, header `X-Bootstrap-Secret`, and JSON `{ "username": "...", "password": "...", "role": "owner" }`. This endpoint refuses if any user already exists. Remove/rotate the bootstrap secret after the owner is created.
+8. Test login, logout, session expiry, rate limiting, owner-only actions, permission restrictions and staff disabling in a private browser. Verify disabled staff sessions no longer work.
+9. Add Cloudflare Access as an optional additional layer if desired, but it must not prevent staff username/password login for authorised staff.
+
+### Roles
+- Owner: full access, manages all staff/roles.
+- Manager: operational management and staff access (not owner privileges).
+- Receptionist, Therapist, Accounts: preset permissions.
+- Custom: granular permissions JSON.
+
+Staff usernames are unique. Passwords are PBKDF2-HMAC-SHA256 with 310,000 iterations and per-user salts; session tokens are random and stored hashed, sessions use Secure/HttpOnly/SameSite=Strict cookies, CSRF tokens, rate-limited login attempts, and audit entries. API authorization checks are server-side. The current public admin modules still contain localStorage prototype features; those are not yet migrated to D1 and should not be used for real customer data.
+
 ## Admin
 - Admin URL: `/admin.html` (section deep links supported, e.g. `/admin.html?section=crm` or `?section=checkout`)
 - The admin dashboard contains treatments/prices, voucher settings, homepage content, gallery preview, contact/hours, CRM, bookings placeholder, checkout prototype, and settings.
