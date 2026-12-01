@@ -1,11 +1,11 @@
-name = "mai-spa-preview"
+name = "mai-spa"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "mai-spa-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "2995781a-e0c5-45eb-8aad-cf59b6c0fff8"
 
 [assets]
 directory = "."
