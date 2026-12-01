@@ -50,13 +50,13 @@ async function api(req,env,url){
    const c=await requireUser(req,env,'reports');if(c.error)return c.error;
    const days=Math.max(1,Math.min(365,Number(url.searchParams.get('days')||30)));
    const since=new Date(Date.now()-days*86400000).toISOString().slice(0,10);
-   const daily=await env.DB.prepare('SELECT day,SUM(views) views FROM analytics_daily WHERE day>=? GROUP BY day ORDER BY day').bind(since).all();
+   const groupExpr=bucket==='week' ? "strftime('%Y-%W',day)" : bucket==='month' ? "substr(day,1,7)" : 'day';const daily=await env.DB.prepare('SELECT '+groupExpr+' AS day,SUM(views) views FROM analytics_daily WHERE day>=? GROUP BY day ORDER BY day').bind(since).all();
    const visitors=await env.DB.prepare('SELECT day,COUNT(*) visitors FROM analytics_visitors WHERE day>=? GROUP BY day ORDER BY day').bind(since).all();
    const pages=await env.DB.prepare('SELECT page,SUM(views) views FROM analytics_daily WHERE day>=? GROUP BY page ORDER BY views DESC LIMIT 10').bind(since).all();
    const sources=await env.DB.prepare('SELECT source,SUM(views) views FROM analytics_daily WHERE day>=? GROUP BY source ORDER BY views DESC').bind(since).all();
    const devices=await env.DB.prepare('SELECT device,SUM(views) views FROM analytics_daily WHERE day>=? GROUP BY device ORDER BY views DESC').bind(since).all();
    const total=await env.DB.prepare('SELECT SUM(views) views FROM analytics_daily WHERE day>=?').bind(since).first();
-   const unique=await env.DB.prepare('SELECT COUNT(*) visitors FROM analytics_visitors WHERE day>=?').bind(since).first();
+   const unique=await env.DB.prepare('SELECT COUNT(DISTINCT visitor_hash) visitors FROM analytics_visitors WHERE day>=?').bind(since).first();
    return json({days,daily:daily.results,visitors:visitors.results,pages:pages.results,sources:sources.results,devices:devices.results,totalViews:total?.views||0,uniqueVisitors:unique?.visitors||0});
  }
  if(url.pathname==='/api/seo'&&req.method==='GET'){
