@@ -12,7 +12,7 @@ const uuid=()=>crypto.randomUUID();
 const hex=b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
 const randomToken=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
 async function digest(v){return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));}
-async function hashPassword(password,salt){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:310000,hash:'SHA-256'},key,256);return hex(bits);}
+async function hashPassword(password,salt){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},key,256);return hex(bits);}
 function cookie(name,value,opts={}){return name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict'+(opts.maxAge!==undefined?'; Max-Age='+opts.maxAge:'');}
 function getCookie(req,name){const c=req.headers.get('Cookie')||'';const m=c.match(new RegExp('(?:^|; )'+name+'=([^;]*)'));return m?m[1]:null;}
 function sameOrigin(req){const o=req.headers.get('Origin');return !o||o===new URL(req.url).origin;}
