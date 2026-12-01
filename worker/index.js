@@ -31,6 +31,66 @@ async function api(req,env,url){
  if(url.pathname==='/api/users'&&req.method==='POST'){const c=await requireUser(req,env,'staff');if(c.error)return c.error;const body=await req.json();if(body.role==='owner'&&c.user.role!=='owner')return json({error:'Only the owner can create another owner account'},403);try{const u=await createUser(env.DB,body);await audit(env.DB,c.user.id,'user_created',u.id,{username:u.username,role:u.role});return json({user:u},201)}catch(e){return json({error:e.message},400)}}
  if(url.pathname.startsWith('/api/users/')&&req.method==='PATCH'){const c=await requireUser(req,env,'staff');if(c.error)return c.error;const id=url.pathname.split('/').pop();const body=await req.json();const target=await env.DB.prepare('SELECT id,username,role FROM users WHERE id=?').bind(id).first();if(!target)return json({error:'User not found'},404);if(target.role==='owner'&&c.user.role!=='owner')return json({error:'Only owner can manage owner account'},403);if(target.id===c.user.id&&body.active===false)return json({error:'You cannot disable your own account'},400);if(body.active!==undefined)await env.DB.prepare('UPDATE users SET active=? WHERE id=?').bind(body.active?1:0,id).run();if(body.role&&['owner','manager','receptionist','therapist','accounts','custom'].includes(body.role)){if(c.user.role!=='owner'&&body.role==='owner')return json({error:'Only owner can assign owner role'},403);await env.DB.prepare('UPDATE users SET role=?,permissions_json=? WHERE id=?').bind(body.role,JSON.stringify(body.role==='custom'?body.permissions||{}:BASE_PERMISSIONS[body.role]),id).run();}if(body.permissions&&target.role==='custom')await env.DB.prepare('UPDATE users SET permissions_json=? WHERE id=?').bind(JSON.stringify(body.permissions),id).run();if(body.password){if(body.password.length<12)return json({error:'New password must be at least 12 characters'},400);const salt=randomToken(),ph=await hashPassword(body.password,salt);await env.DB.prepare('UPDATE users SET password_hash=?,salt=?,force_password_change=? WHERE id=?').bind(ph,salt,body.forcePasswordChange?1:0,id).run();await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(id).run();}await audit(env.DB,c.user.id,'user_updated',id,body);return json({ok:true});}
  if(url.pathname==='/api/audit'&&req.method==='GET'){const c=await requireUser(req,env,'audit');if(c.error)return c.error;const rows=await env.DB.prepare('SELECT a.*,u.username AS actor FROM audit_log a LEFT JOIN users u ON u.id=a.actor_user_id ORDER BY created_at DESC LIMIT 200').all();return json({entries:rows.results});}
+ 
+ // Public, privacy-conscious analytics event collector. Only aggregate counts and hashed anonymous visitor IDs are stored.
+ if(url.pathname==='/api/analytics/track'&&req.method==='POST'){
+   if(!sameOrigin(req))return json({error:'Invalid origin'},403);
+   let body={};try{body=await req.json()}catch{return json({error:'Invalid JSON'},400)}
+   const page=String(body.page||'/').slice(0,160).replace(/[^a-zA-Z0-9/_?&=-]/g,'');
+   const visitor=String(body.visitor||'').slice(0,120);if(!visitor)return json({ok:true});
+   const ref=String(body.referrer||'').slice(0,300);let source='direct';
+   if(ref){try{const host=new URL(ref).hostname.toLowerCase();if(/google|bing|yahoo|duckduckgo/.test(host))source='search';else if(/facebook|instagram|tiktok|youtube|whatsapp/.test(host))source='social';else source='referral'}catch{}}
+   const ua=req.headers.get('User-Agent')||'';const device=/tablet|ipad/i.test(ua)?'tablet':/mobile|android|iphone/i.test(ua)?'mobile':'desktop';
+   const day=new Date().toISOString().slice(0,10),vh=await digest(visitor);
+   await env.DB.prepare('INSERT INTO analytics_daily(day,page,source,device,views) VALUES(?,?,?,?,1) ON CONFLICT(day,page,source,device) DO UPDATE SET views=views+1').bind(day,page,source,device).run();
+   await env.DB.prepare('INSERT OR IGNORE INTO analytics_visitors(day,visitor_hash) VALUES(?,?)').bind(day,vh).run();
+   return json({ok:true});
+ }
+ if(url.pathname==='/api/analytics/summary'&&req.method==='GET'){
+   const c=await requireUser(req,env,'reports');if(c.error)return c.error;
+   const days=Math.max(1,Math.min(365,Number(url.searchParams.get('days')||30)));
+   const since=new Date(Date.now()-days*86400000).toISOString().slice(0,10);
+   const daily=await env.DB.prepare('SELECT day,SUM(views) views FROM analytics_daily WHERE day>=? GROUP BY day ORDER BY day').bind(since).all();
+   const visitors=await env.DB.prepare('SELECT day,COUNT(*) visitors FROM analytics_visitors WHERE day>=? GROUP BY day ORDER BY day').bind(since).all();
+   const pages=await env.DB.prepare('SELECT page,SUM(views) views FROM analytics_daily WHERE day>=? GROUP BY page ORDER BY views DESC LIMIT 10').bind(since).all();
+   const sources=await env.DB.prepare('SELECT source,SUM(views) views FROM analytics_daily WHERE day>=? GROUP BY source ORDER BY views DESC').bind(since).all();
+   const devices=await env.DB.prepare('SELECT device,SUM(views) views FROM analytics_daily WHERE day>=? GROUP BY device ORDER BY views DESC').bind(since).all();
+   const total=await env.DB.prepare('SELECT SUM(views) views FROM analytics_daily WHERE day>=?').bind(since).first();
+   const unique=await env.DB.prepare('SELECT COUNT(*) visitors FROM analytics_visitors WHERE day>=?').bind(since).first();
+   return json({days,daily:daily.results,visitors:visitors.results,pages:pages.results,sources:sources.results,devices:devices.results,totalViews:total?.views||0,uniqueVisitors:unique?.visitors||0});
+ }
+ if(url.pathname==='/api/seo'&&req.method==='GET'){
+   const c=await requireUser(req,env,'settings');if(c.error)return c.error;
+   const rows=await env.DB.prepare('SELECT * FROM seo_settings ORDER BY page_key').all();return json({settings:rows.results});
+ }
+ if(url.pathname==='/api/seo'&&req.method==='PUT'){
+   const c=await requireUser(req,env,'settings');if(c.error)return c.error;
+   const body=await req.json();if(!Array.isArray(body.settings))return json({error:'settings array required'},400);
+   const keys=['home','story','treatments','prices','vouchers','gallery','contact','booking'];
+   for(const s of body.settings){if(!keys.includes(s.page_key))continue;
+    await env.DB.prepare('INSERT INTO seo_settings(page_key,title,description,canonical,og_title,og_description,og_image,updated_at) VALUES(?,?,?,?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(page_key) DO UPDATE SET title=excluded.title,description=excluded.description,canonical=excluded.canonical,og_title=excluded.og_title,og_description=excluded.og_description,og_image=excluded.og_image,updated_at=CURRENT_TIMESTAMP')
+    .bind(s.page_key,String(s.title||'').slice(0,180),String(s.description||'').slice(0,320),String(s.canonical||'').slice(0,500),String(s.og_title||'').slice(0,180),String(s.og_description||'').slice(0,320),String(s.og_image||'').slice(0,500)).run();
+   }
+   await audit(env.DB,c.user.id,'seo_settings_updated',null,{pages:body.settings.length});return json({ok:true});
+ }
+ if(url.pathname==='/api/seo/public'&&req.method==='GET'){
+   const rows=await env.DB.prepare('SELECT * FROM seo_settings').all();return json({settings:rows.results});
+ }
+ 
  return json({error:'Not found'},404);
 }
-export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname.startsWith('/api/'))return api(req,env,url);return env.ASSETS.fetch(req);}};
+export default {async fetch(req,env){
+ const url=new URL(req.url);
+ if(url.pathname.startsWith('/api/'))return api(req,env,url);
+ const response=await env.ASSETS.fetch(req);
+ if(req.method!=='GET'||!response.headers.get('content-type')?.includes('text/html'))return response;
+ const pageMap={'/':'home','/index.html':'home','/story.html':'story','/treatments.html':'treatments','/prices.html':'prices','/vouchers.html':'vouchers','/gallery.html':'gallery','/contact.html':'contact','/booking.html':'booking'};
+ const key=pageMap[url.pathname]||'';
+ let seo={};if(key){try{const row=await env.DB.prepare('SELECT * FROM seo_settings WHERE page_key=?').bind(key).first();if(row)seo=row}catch{}}
+ const tracker=`<script>(function(){try{var id=localStorage.getItem('mai-analytics-id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem('mai-analytics-id',id)}fetch('/api/analytics/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname,referrer:document.referrer,visitor:id}),keepalive:true})}catch(e){}})();</script>`;
+ return new HTMLRewriter()
+ .on('head', {element(e){if(seo.title)e.append('<title>'+escapeHtml(seo.title)+'</title>',{html:true});if(seo.description)e.append('<meta name="description" content="'+escapeHtml(seo.description)+'">',{html:true});if(seo.canonical)e.append('<link rel="canonical" href="'+escapeHtml(seo.canonical)+'">',{html:true});if(seo.og_title)e.append('<meta property="og:title" content="'+escapeHtml(seo.og_title)+'">',{html:true});if(seo.og_description)e.append('<meta property="og:description" content="'+escapeHtml(seo.og_description)+'">',{html:true});if(seo.og_image)e.append('<meta property="og:image" content="'+escapeHtml(seo.og_image)+'">',{html:true});}})
+ .on('body',{element(e){e.append(tracker,{html:true})}})
+ .transform(response);
+}};
+function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
