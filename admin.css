@@ -112,3 +112,7 @@
  .hour-row{grid-template-columns:58px minmax(0,1fr) minmax(0,1fr) 38px}
 }
 @media(hover:none){.quick-grid button:hover{transform:none}.nav-item:hover{background:transparent}.nav-item.active{background:#2a2925}}
+
+/* Database booking manager */
+.booking-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:18px 0}.booking-toolbar label{display:flex;flex-direction:column;gap:6px;font-size:12px}.booking-list{display:grid;gap:10px}.booking-card{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;background:#1e1d1a;border:1px solid #34312a;border-radius:12px;padding:15px}.booking-main{display:grid;gap:5px;min-width:0}.booking-main small{color:#aaa;font-size:12px}.booking-main p{margin:4px 0 0;color:#b9b2a7;font-size:12px}.booking-meta{display:grid;gap:8px;justify-items:end;min-width:125px}.booking-meta select{max-width:145px}.status-confirmed{background:#243a2d}.status-completed{background:#33422c}.status-cancelled,.status-no-show{background:#4b2827}.status-pending{background:#3a3324}
+@media(max-width:700px){.booking-form{grid-template-columns:1fr!important}.booking-toolbar{display:grid;grid-template-columns:1fr 1fr}.booking-card{flex-direction:column}.booking-meta{width:100%;grid-template-columns:auto auto 1fr;align-items:center;justify-items:start}.booking-meta select{max-width:none;width:100%}}
