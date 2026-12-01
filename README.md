@@ -12,10 +12,10 @@ MaiSpa website hosted on Cloudflare Worker static assets and connected to the Gi
 - `contact.html` — Contact
 - `booking.html` — Book Now (booking backend not yet connected)
 
-All pages use shared brand styles and navigation; `pages.css` styles the individual page layouts.
+All public pages are separate HTML pages with shared brand navigation and styles. `pages.css` styles individual layouts. The homepage treatment CTA links to the dedicated Treatments page.
 
 ## Admin
-- Admin URL: `/admin.html`
+- Admin URL: `/admin.html` (section deep links supported, e.g. `/admin.html?section=crm` or `?section=checkout`)
 - The admin dashboard contains treatments/prices, voucher settings, homepage content, gallery preview, contact/hours, CRM, bookings placeholder, checkout prototype, and settings.
 - Current admin data is saved in browser localStorage only. It is not authenticated, shared across devices, or connected to the public pages. It is not safe for real customer data or real payment use.
 - **Admin-to-website content publishing is not yet connected.** Next required work: secure admin authentication, Cloudflare D1 (or another shared database), Worker API endpoints, data access rules, content publishing integration, booking system, and payment integration. Cloudflare bindings/configuration must be set up in the Cloudflare dashboard before those backend features can run.
