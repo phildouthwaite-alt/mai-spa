@@ -142,7 +142,7 @@ async function api(req,env,url){
   const normalizedPhone=phone.replace(/[\\s().-]/g,'');
   let customer=await env.DB.prepare('SELECT id FROM customers WHERE phone=?').bind(normalizedPhone).first();
   if(!customer){const customerId=uuid();await env.DB.prepare('INSERT OR IGNORE INTO customers(id,name,phone,email,notes) VALUES(?,?,?,?,?)').bind(customerId,name,normalizedPhone,email,'').run();customer=await env.DB.prepare('SELECT id FROM customers WHERE phone=?').bind(normalizedPhone).first()}
-  const id=uuid(),localStart=String(b.start_at).slice(0,16).replace('T',' ');
+  const id=uuid(),localStart=start.toISOString();
   await env.DB.prepare("INSERT INTO bookings(id,customer_id,customer_name,customer_phone,treatment_id,treatment_name,therapist,start_at,duration,price,status,notes) VALUES(?,?,?,?,?,?, '',?,?,?,'pending',?)").bind(id,customer?.id||null,name,normalizedPhone,treatment.id,treatment.name,localStart,Number(treatment.duration||0),Number(treatment.price||0),notes).run();
   return json({ok:true,reference:id,message:'Your appointment request has been sent. MaiSpa will contact you to confirm.'},201);
  }
