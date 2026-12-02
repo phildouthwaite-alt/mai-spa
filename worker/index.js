@@ -78,6 +78,15 @@ async function api(req,env,url){
  }
  
  
+ // Shared website content settings
+ if(url.pathname==='/api/content'&&req.method==='GET'){
+  const p=await requireUser(req,env,'homepage');if(p.error)return p.error;const rows=await env.DB.prepare('SELECT content_key,content_json,updated_at FROM site_content ORDER BY content_key').all();const content={};for(const r of rows.results){try{content[r.content_key]=JSON.parse(r.content_json)}catch{content[r.content_key]={}}}return json({content});
+ }
+ if(url.pathname==='/api/content'&&req.method==='PUT'){
+  const p=await requireUser(req,env,'homepage');if(p.error)return p.error;const b=await req.json(),allowedKeys=['homepage','contact','hours','gallery'];if(!b.content||typeof b.content!=='object'||Array.isArray(b.content))return json({error:'content object required'},400);
+  for(const key of allowedKeys){if(!(key in b.content))continue;const value=b.content[key];if(!value||typeof value!=='object'||Array.isArray(value))return json({error:'Invalid content for '+key},400);const raw=JSON.stringify(value);if(raw.length>30000)return json({error:'Content too large: '+key},413);await env.DB.prepare('INSERT INTO site_content(content_key,content_json,updated_by,updated_at) VALUES(?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(content_key) DO UPDATE SET content_json=excluded.content_json,updated_by=excluded.updated_by,updated_at=CURRENT_TIMESTAMP').bind(key,raw,p.user.id).run()}
+  await audit(env.DB,p.user.id,'site_content_updated',null,{keys:Object.keys(b.content)});return json({ok:true});
+ }
  // Operational APIs: CRM, treatments, bookings, transactions and treatment history
  // Gift voucher configuration and issuance
  if(url.pathname==='/api/vouchers/settings'&&req.method==='GET'){
