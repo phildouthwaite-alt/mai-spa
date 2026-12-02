@@ -16,7 +16,8 @@ MaiSpa is a Thai massage and therapy website with a multi-user admin backend, cu
 - D1 binding: `DB`; database name: `mai-spa-db`
 - Static asset binding: `ASSETS`
 - Worker name: `mai-spa-preview`
-- Current operational modules include CRM/customer history, treatments, bookings, transaction recording, voucher issuance and website content publishing.
+- Current operational modules include CRM/customer history, treatments, bookings, transaction recording, voucher issuance, website content publishing and Finance.
+- Finance records business expenses by category, supplier, date, due date, payment status, payment method and recurring pattern. It reports recorded sales, paid expenses, outstanding bills, net after paid expenses, category breakdowns and payment-method totals. Recurring entries are labels only; future bills are not auto-created.
 - Card terminal processing is not integrated. Card payments are recorded after staff manually confirm the terminal result.
 - Gift voucher issuance is implemented; online voucher redemption/balance management is not yet implemented.
 - Gallery currently previews existing image assets; secure upload/replacement is not implemented.
@@ -32,6 +33,7 @@ Apply these SQL files to the same D1 database, in numerical order, before using 
 4. `migrations/0004_vouchers.sql` — voucher settings and issued vouchers.
 5. `migrations/0005_site_content.sql` — editable public website content.
 6. `migrations/0006_public_booking.sql` — public booking request rate-limit storage.
+7. `migrations/0007_finance.sql` — expense categories and business expense records.
 
 Do not apply these migrations to a different database from the Worker `DB` binding.
 
