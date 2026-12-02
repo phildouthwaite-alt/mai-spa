@@ -124,3 +124,5 @@
 
 /* Keep the full admin navigation reachable on shorter screens */
 .sidebar nav{flex:1;min-height:0;overflow-y:auto;align-content:start;padding-bottom:12px;overscroll-behavior:contain}.sidebar-bottom{flex-shrink:0}
+
+.finance-category-manager{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.finance-category-manager h3{margin:0 0 12px}.finance-category-manager form{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.finance-category-manager form label{display:grid;gap:5px;flex:1;min-width:180px;font-size:12px;color:var(--muted)}.finance-category-manager input{padding:10px;border:1px solid var(--line);border-radius:6px;font:inherit}.finance-category-admin-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.finance-category-admin-row button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:6px 10px;cursor:pointer}.finance-category-admin-row button:hover{border-color:var(--gold)}
