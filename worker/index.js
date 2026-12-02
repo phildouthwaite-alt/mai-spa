@@ -238,11 +238,25 @@ export default {async fetch(req,env){
  if(req.method!=='GET'||!response.headers.get('content-type')?.includes('text/html'))return response;
  const pageMap={'/':'home','/index.html':'home','/story.html':'story','/treatments.html':'treatments','/prices.html':'prices','/vouchers.html':'vouchers','/gallery.html':'gallery','/contact.html':'contact','/booking.html':'booking'};
  const key=pageMap[url.pathname]||'';
+ // Server-side aggregate analytics: record every successful public HTML page view without cookies or a browser consent banner.
+ // Raw IP addresses are never stored; the visitor identifier is a SHA-256 hash used for approximate unique-visitor counts.
+ try{
+  const ip=req.headers.get('CF-Connecting-IP')||'unknown';
+  const ua=req.headers.get('User-Agent')||'';
+  const visitorHash=await digest(ip+'|'+ua);
+  const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Nicosia',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const page=url.pathname.slice(0,160).replace(/[^a-zA-Z0-9/._?&=-]/g,'');
+  const ref=req.headers.get('Referer')||'';
+  let source='direct';
+  if(ref){try{const host=new URL(ref).hostname.toLowerCase();if(/google|bing|yahoo|duckduckgo/.test(host))source='search';else if(/facebook|instagram|tiktok|youtube|whatsapp/.test(host))source='social';else source='referral'}catch{}}
+  const device=/tablet|ipad/i.test(ua)?'tablet':/mobile|android|iphone/i.test(ua)?'mobile':'desktop';
+  await env.DB.prepare('INSERT INTO analytics_daily(day,page,source,device,views) VALUES(?,?,?,?,1) ON CONFLICT(day,page,source,device) DO UPDATE SET views=views+1').bind(day,page,source,device).run();
+  await env.DB.prepare('INSERT OR IGNORE INTO analytics_visitors(day,visitor_hash) VALUES(?,?)').bind(day,visitorHash).run();
+ }catch(error){console.error('Analytics recording failed',error)}
  let seo={};if(key){try{const row=await env.DB.prepare('SELECT * FROM seo_settings WHERE page_key=?').bind(key).first();if(row)seo=row}catch{}}
- const tracker=`<script>(function(){try{var consent=localStorage.getItem('mai-analytics-consent');function track(){var id=localStorage.getItem('mai-analytics-id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem('mai-analytics-id',id)}fetch('/api/analytics/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname,referrer:document.referrer,visitor:id}),keepalive:true})}if(consent==='yes'){track()}else if(consent!=='no'&&!document.getElementById('mai-consent-banner')){var b=document.createElement('div');b.id='mai-consent-banner';b.style='position:fixed;z-index:99999;bottom:14px;left:14px;right:14px;max-width:760px;margin:auto;background:#181614;color:#eee;border:1px solid #8b744a;border-radius:12px;padding:14px 16px;box-shadow:0 6px 24px #0008;font:14px system-ui';b.innerHTML='<div style=\"font-weight:600;margin-bottom:5px\">Website analytics</div><div style=\"margin-bottom:10px\">MaiSpa would like to collect anonymous traffic statistics to improve the website. No names, emails or phone numbers are collected. You can accept or reject analytics.</div><button id=\"mai-consent-accept\" style=\"padding:8px 14px;margin-right:8px;background:#b89a5c;color:#17130d;border:0;border-radius:7px\">Accept analytics</button><button id=\"mai-consent-reject\" style=\"padding:8px 14px;background:#333;color:#fff;border:0;border-radius:7px\">Reject</button>';document.body.appendChild(b);document.getElementById('mai-consent-accept').onclick=function(){localStorage.setItem('mai-analytics-consent','yes');b.remove();track()};document.getElementById('mai-consent-reject').onclick=function(){localStorage.setItem('mai-analytics-consent','no');b.remove()}}}catch(e){}})();</script>`;
  return new HTMLRewriter()
  .on('head', {element(e){if(seo.title)e.append('<title>'+escapeHtml(seo.title)+'</title>',{html:true});if(seo.description)e.append('<meta name="description" content="'+escapeHtml(seo.description)+'">',{html:true});if(seo.canonical)e.append('<link rel="canonical" href="'+escapeHtml(seo.canonical)+'">',{html:true});if(seo.og_title)e.append('<meta property="og:title" content="'+escapeHtml(seo.og_title)+'">',{html:true});if(seo.og_description)e.append('<meta property="og:description" content="'+escapeHtml(seo.og_description)+'">',{html:true});if(seo.og_image)e.append('<meta property="og:image" content="'+escapeHtml(seo.og_image)+'">',{html:true});}})
- .on('body',{element(e){e.append('<script src="/public-content.js" defer></script>',{html:true});e.append(tracker,{html:true})}})
+ .on('body',{element(e){e.append('<script src="/public-content.js" defer></script>',{html:true})}})
  .transform(response);
 }};
 function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
