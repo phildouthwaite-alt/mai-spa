@@ -79,6 +79,9 @@ async function api(req,env,url){
  
  
  // Shared website content settings
+ if(url.pathname==='/api/content/public'&&req.method==='GET'){
+  const rows=await env.DB.prepare('SELECT content_key,content_json FROM site_content WHERE content_key IN (\'homepage\',\'contact\',\'hours\')').all();const content={};for(const r of rows.results){try{content[r.content_key]=JSON.parse(r.content_json)}catch{content[r.content_key]={}}}return json({content},{headers:{'cache-control':'public, max-age=60'}});
+ }
  if(url.pathname==='/api/content'&&req.method==='GET'){
   const p=await requireUser(req,env,'homepage');if(p.error)return p.error;const rows=await env.DB.prepare('SELECT content_key,content_json,updated_at FROM site_content ORDER BY content_key').all();const content={};for(const r of rows.results){try{content[r.content_key]=JSON.parse(r.content_json)}catch{content[r.content_key]={}}}return json({content});
  }
