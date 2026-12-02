@@ -1,10 +1,10 @@
 const SESSION_HOURS=8;
 const BASE_PERMISSIONS={
  owner:{all:true},
- manager:{dashboard:true,treatments:true,vouchers:true,homepage:true,gallery:true,contact:true,crm:true,bookings:true,checkout:true,reports:true,staff:true,settings:false},
+ manager:{dashboard:true,treatments:true,vouchers:true,homepage:true,gallery:true,contact:true,crm:true,bookings:true,checkout:true,finance:true,reports:true,staff:true,settings:false},
  receptionist:{dashboard:true,crm:true,bookings:true,checkout:true,vouchers:true},
  therapist:{dashboard:true,bookings:true,crm_read:true,treatment_notes:true},
- accounts:{dashboard:true,checkout:true,reports:true},
+ accounts:{dashboard:true,checkout:true,finance:true,reports:true},
  custom:{}
 };
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...headers}});
@@ -167,6 +167,43 @@ async function api(req,env,url){
  }
  if(url.pathname.startsWith('/api/bookings/')&&req.method==='DELETE'){
   const p=await requireUser(req,env,'bookings');if(p.error)return p.error;const id=url.pathname.split('/').pop();await env.DB.prepare('UPDATE bookings SET status=? WHERE id=?').bind('cancelled',id).run();await audit(env.DB,p.user.id,'booking_cancelled',id);return json({ok:true});
+ }
+ // Finance: expenses, categories and management summaries
+ if(url.pathname==='/api/finance/categories'&&req.method==='GET'){
+  const p=await requireUser(req,env,'finance');if(p.error)return p.error;
+  const rows=await env.DB.prepare('SELECT id,name FROM expense_categories WHERE active=1 ORDER BY name').all();return json({categories:rows.results});
+ }
+ if(url.pathname==='/api/expenses'&&(req.method==='GET'||req.method==='POST')){
+  const p=await requireUser(req,env,'finance');if(p.error)return p.error;
+  if(req.method==='GET'){
+   const from=url.searchParams.get('from')||'0000-01-01',to=url.searchParams.get('to')||'9999-12-31',status=url.searchParams.get('status')||'';
+   const rows=status?await env.DB.prepare('SELECT * FROM expenses WHERE expense_date>=? AND expense_date<=? AND status=? ORDER BY expense_date DESC,created_at DESC LIMIT 1000').bind(from,to,status).all():await env.DB.prepare('SELECT * FROM expenses WHERE expense_date>=? AND expense_date<=? ORDER BY expense_date DESC,created_at DESC LIMIT 1000').bind(from,to).all();
+   return json({expenses:rows.results});
+  }
+  const b=await req.json(),amount=Number(b.amount),category=await env.DB.prepare('SELECT id,name FROM expense_categories WHERE id=? AND active=1').bind(String(b.category_id||'')).first();
+  if(!category||!String(b.description||'').trim()||!Number.isFinite(amount)||amount<=0||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(b.expense_date||'')))return json({error:'A valid category, description, positive amount and expense date are required'},400);
+  const status=['paid','unpaid','part-paid'].includes(b.status)?b.status:'paid',method=['cash','card','bank-transfer','direct-debit','other'].includes(b.payment_method)?b.payment_method:'';
+  const id=uuid();await env.DB.prepare('INSERT INTO expenses(id,category_id,category_name,supplier,description,amount,expense_date,due_date,paid_date,payment_method,status,recurring,reference,notes,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,category.id,category.name,String(b.supplier||'').slice(0,160),String(b.description).trim().slice(0,240),amount,String(b.expense_date),String(b.due_date||''),status==='paid'?String(b.paid_date||b.expense_date):'',method,['none','weekly','monthly','quarterly','annually'].includes(b.recurring)?b.recurring:'none',String(b.reference||'').slice(0,100),String(b.notes||'').slice(0,1500),p.user.id).run();
+  await audit(env.DB,p.user.id,'expense_created',id,{category:category.name,amount,status});return json({id},201);
+ }
+ if(url.pathname.startsWith('/api/expenses/')&&(req.method==='PATCH'||req.method==='DELETE')){
+  const p=await requireUser(req,env,'finance');if(p.error)return p.error;const id=url.pathname.split('/').pop(),current=await env.DB.prepare('SELECT * FROM expenses WHERE id=?').bind(id).first();if(!current)return json({error:'Expense not found'},404);
+  if(req.method==='DELETE'){await env.DB.prepare('DELETE FROM expenses WHERE id=?').bind(id).run();await audit(env.DB,p.user.id,'expense_deleted',id);return json({ok:true})}
+  const b=await req.json(),fields={...current,...b},amount=Number(fields.amount),category=await env.DB.prepare('SELECT id,name FROM expense_categories WHERE id=? AND active=1').bind(String(fields.category_id)).first();
+  if(!category||!Number.isFinite(amount)||amount<=0||!String(fields.description||'').trim())return json({error:'Invalid expense details'},400);
+  const status=['paid','unpaid','part-paid'].includes(fields.status)?fields.status:'unpaid';
+  await env.DB.prepare('UPDATE expenses SET category_id=?,category_name=?,supplier=?,description=?,amount=?,expense_date=?,due_date=?,paid_date=?,payment_method=?,status=?,recurring=?,reference=?,notes=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(category.id,category.name,String(fields.supplier||''),String(fields.description),amount,String(fields.expense_date),String(fields.due_date||''),status==='paid'?String(fields.paid_date||fields.expense_date):'',String(fields.payment_method||''),status,String(fields.recurring||'none'),String(fields.reference||''),String(fields.notes||''),id).run();
+  await audit(env.DB,p.user.id,'expense_updated',id,{amount,status});return json({ok:true});
+ }
+ if(url.pathname==='/api/finance/summary'&&req.method==='GET'){
+  const p=await requireUser(req,env,'finance');if(p.error)return p.error;
+  const from=url.searchParams.get('from')||new Date().toISOString().slice(0,7)+'-01',to=url.searchParams.get('to')||new Date().toISOString().slice(0,10);
+  const income=await env.DB.prepare("SELECT COALESCE(SUM(total),0) total,COUNT(*) count FROM transactions WHERE substr(created_at,1,10)>=? AND substr(created_at,1,10)<=? AND status='recorded'").bind(from,to).first();
+  const expense=await env.DB.prepare("SELECT COALESCE(SUM(CASE WHEN status='paid' THEN amount ELSE 0 END),0) paid,COALESCE(SUM(CASE WHEN status!='paid' THEN amount ELSE 0 END),0) outstanding,COALESCE(SUM(amount),0) total,COUNT(*) count FROM expenses WHERE expense_date>=? AND expense_date<=?").bind(from,to).first();
+  const categories=await env.DB.prepare("SELECT category_name,SUM(amount) amount,SUM(CASE WHEN status='paid' THEN amount ELSE 0 END) paid FROM expenses WHERE expense_date>=? AND expense_date<=? GROUP BY category_name ORDER BY amount DESC").bind(from,to).all();
+  const methods=await env.DB.prepare("SELECT method,SUM(total) amount,COUNT(*) count FROM transactions WHERE substr(created_at,1,10)>=? AND substr(created_at,1,10)<=? AND status='recorded' GROUP BY method ORDER BY amount DESC").bind(from,to).all();
+  const due=await env.DB.prepare("SELECT COUNT(*) count,COALESCE(SUM(amount),0) amount FROM expenses WHERE status!='paid' AND due_date!='' AND due_date<?").bind(new Date().toISOString().slice(0,10)).first();
+  return json({from,to,income:income?.total||0,transactionCount:income?.count||0,paidExpenses:expense?.paid||0,outstandingExpenses:expense?.outstanding||0,totalExpenses:expense?.total||0,expenseCount:expense?.count||0,netRecorded:(Number(income?.total||0)-Number(expense?.paid||0)),categories:categories.results,paymentMethods:methods.results,overdue:due});
  }
  if(url.pathname==='/api/transactions'&&(req.method==='GET'||req.method==='POST')){
   const p=await requireUser(req,env,'checkout');if(p.error)return p.error;
