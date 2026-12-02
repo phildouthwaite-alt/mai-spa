@@ -120,6 +120,32 @@ async function api(req,env,url){
  if(url.pathname.startsWith('/api/customers/')&&req.method==='DELETE'){
   const p=await requireUser(req,env,'crm');if(p.error)return p.error;const id=url.pathname.split('/').pop();await env.DB.prepare('DELETE FROM customers WHERE id=?').bind(id).run();await audit(env.DB,p.user.id,'customer_deleted',id);return json({ok:true});
  }
+ if(url.pathname==='/api/treatments/public'&&req.method==='GET'){
+  const rows=await env.DB.prepare('SELECT id,name,description,price,duration FROM treatments WHERE active=1 ORDER BY name').all();
+  return json({treatments:rows.results},200,{'cache-control':'public, max-age=60'});
+ }
+ if(url.pathname==='/api/booking-requests'&&req.method==='POST'){
+  if(!sameOrigin(req))return json({error:'Invalid origin'},403);
+  let b={};try{b=await req.json()}catch{return json({error:'Invalid request'},400)}
+  if(String(b.website||'').trim())return json({ok:true},202);
+  const ip=req.headers.get('CF-Connecting-IP')||'unknown',ipHash=await digest(ip),now=Math.floor(Date.now()/1000);
+  await env.DB.prepare('DELETE FROM public_booking_limits WHERE window_start<?').bind(now-3600).run();
+  const limit=await env.DB.prepare('SELECT request_count,window_start FROM public_booking_limits WHERE ip_hash=?').bind(ipHash).first();
+  if(limit&&Number(limit.request_count)>=5&&now-Number(limit.window_start)<3600)return json({error:'Too many booking requests. Please try again later or contact MaiSpa.'},429);
+  if(limit)await env.DB.prepare('UPDATE public_booking_limits SET request_count=request_count+1 WHERE ip_hash=?').bind(ipHash).run();
+  else await env.DB.prepare('INSERT INTO public_booking_limits(ip_hash,request_count,window_start) VALUES(?,1,?)').bind(ipHash,now).run();
+  const name=String(b.name||'').trim().slice(0,100),phone=String(b.phone||'').trim().slice(0,40),email=String(b.email||'').trim().slice(0,160),notes=String(b.notes||'').trim().slice(0,1000),treatmentId=String(b.treatment_id||'');
+  if(name.length<2||phone.replace(/\\D/g,'').length<6||!treatmentId||!b.start_at)return json({error:'Please provide your name, a valid phone number, treatment and requested date/time.'},400);
+  const start=new Date(String(b.start_at));if(!Number.isFinite(start.getTime())||start.getTime()<Date.now()+30*60000||start.getTime()>Date.now()+90*86400000)return json({error:'Please choose a time at least 30 minutes from now and within the next 90 days.'},400);
+  const treatment=await env.DB.prepare('SELECT id,name,price,duration FROM treatments WHERE id=? AND active=1').bind(treatmentId).first();
+  if(!treatment)return json({error:'That treatment is no longer available. Please refresh and choose another.'},400);
+  const normalizedPhone=phone.replace(/[\\s().-]/g,'');
+  let customer=await env.DB.prepare('SELECT id FROM customers WHERE phone=?').bind(normalizedPhone).first();
+  if(!customer){const customerId=uuid();await env.DB.prepare('INSERT OR IGNORE INTO customers(id,name,phone,email,notes) VALUES(?,?,?,?,?)').bind(customerId,name,normalizedPhone,email,'').run();customer=await env.DB.prepare('SELECT id FROM customers WHERE phone=?').bind(normalizedPhone).first()}
+  const id=uuid(),localStart=String(b.start_at).slice(0,16).replace('T',' ');
+  await env.DB.prepare("INSERT INTO bookings(id,customer_id,customer_name,customer_phone,treatment_id,treatment_name,therapist,start_at,duration,price,status,notes) VALUES(?,?,?,?,?,?, '',?,?,?,'pending',?)").bind(id,customer?.id||null,name,normalizedPhone,treatment.id,treatment.name,localStart,Number(treatment.duration||0),Number(treatment.price||0),notes).run();
+  return json({ok:true,reference:id,message:'Your appointment request has been sent. MaiSpa will contact you to confirm.'},201);
+ }
  if(url.pathname==='/api/treatments'&&(req.method==='GET'||req.method==='POST')){
   const p=await requireUser(req,env,req.method==='GET'?'dashboard':'treatments');if(p.error)return p.error;
   if(req.method==='GET'){const rows=await env.DB.prepare('SELECT * FROM treatments ORDER BY name').all();return json({treatments:rows.results})}
