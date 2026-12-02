@@ -173,6 +173,18 @@ async function api(req,env,url){
   const p=await requireUser(req,env,'finance');if(p.error)return p.error;
   const rows=await env.DB.prepare('SELECT id,name FROM expense_categories WHERE active=1 ORDER BY name').all();return json({categories:rows.results});
  }
+ if(url.pathname==='/api/finance/categories'&&req.method==='POST'){
+  const p=await requireUser(req,env,'finance');if(p.error)return p.error;const b=await req.json(),name=String(b.name||'').trim().slice(0,80);
+  if(name.length<2)return json({error:'Category name must contain at least two characters'},400);
+  const id='custom-'+uuid();try{await env.DB.prepare('INSERT INTO expense_categories(id,name,active) VALUES(?,?,1)').bind(id,name).run()}catch{return json({error:'A category with that name may already exist'},409)}
+  await audit(env.DB,p.user.id,'expense_category_created',id,{name});return json({id,name},201);
+ }
+ if(url.pathname.startsWith('/api/finance/categories/')&&req.method==='PATCH'){
+  const p=await requireUser(req,env,'finance');if(p.error)return p.error;const id=url.pathname.split('/').pop(),b=await req.json(),name=String(b.name||'').trim().slice(0,80);
+  if(name.length<2)return json({error:'Category name must contain at least two characters'},400);
+  try{await env.DB.prepare('UPDATE expense_categories SET name=? WHERE id=? AND active=1').bind(name,id).run()}catch{return json({error:'A category with that name may already exist'},409)}
+  await env.DB.prepare('UPDATE expenses SET category_name=? WHERE category_id=?').bind(name,id).run();await audit(env.DB,p.user.id,'expense_category_renamed',id,{name});return json({ok:true});
+ }
  if(url.pathname==='/api/expenses'&&(req.method==='GET'||req.method==='POST')){
   const p=await requireUser(req,env,'finance');if(p.error)return p.error;
   if(req.method==='GET'){
