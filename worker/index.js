@@ -46,6 +46,14 @@ async function api(req,env,url){
    await env.DB.prepare('INSERT OR IGNORE INTO analytics_visitors(day,visitor_hash) VALUES(?,?)').bind(day,vh).run();
    return json({ok:true});
  }
+ if(url.pathname==='/api/analytics/diagnostic'&&req.method==='GET'){
+   const c=await requireUser(req,env,'reports');if(c.error)return c.error;
+   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Nicosia',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+   const totals=await env.DB.prepare('SELECT COALESCE(SUM(views),0) AS views,COUNT(*) AS rows FROM analytics_daily').first();
+   const visitors=await env.DB.prepare('SELECT COUNT(*) AS visitors FROM analytics_visitors').first();
+   const latest=await env.DB.prepare('SELECT day,page,source,device,views FROM analytics_daily ORDER BY day DESC LIMIT 10').all();
+   return json({ok:true,database:'connected',today,totalViews:totals?.views||0,aggregateRows:totals?.rows||0,visitorRows:visitors?.visitors||0,latest:latest.results});
+ }
  if(url.pathname==='/api/analytics/summary'&&req.method==='GET'){
    const c=await requireUser(req,env,'reports');if(c.error)return c.error;
    const days=Math.max(1,Math.min(365,Number(url.searchParams.get('days')||30)));const bucket=url.searchParams.get('bucket')||'day';
