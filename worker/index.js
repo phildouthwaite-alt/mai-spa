@@ -161,7 +161,7 @@ async function api(req,env,url){
  }
  if(url.pathname==='/api/booking-availability'&&req.method==='GET'){
   const day=String(url.searchParams.get('date')||''),treatmentId=String(url.searchParams.get('treatment_id')||'');
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)||!treatmentId)return json({error:'Choose a date and treatment.'},400);
+  if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(day)||!treatmentId)return json({error:'Choose a date and treatment.'},400);
   const treatment=await env.DB.prepare('SELECT duration FROM treatments WHERE id=? AND active=1').bind(treatmentId).first();
   if(!treatment)return json({error:'Treatment unavailable.'},404);
   const duration=Math.max(1,Number(treatment.duration||0)),fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Nicosia',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
