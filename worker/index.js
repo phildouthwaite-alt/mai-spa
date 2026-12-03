@@ -159,6 +159,24 @@ async function api(req,env,url){
   const rows=await env.DB.prepare('SELECT id,name,description,price,duration FROM treatments WHERE active=1 ORDER BY name').all();
   return json({treatments:rows.results},200,{'cache-control':'public, max-age=60'});
  }
+ if(url.pathname==='/api/booking-availability'&&req.method==='GET'){
+  const day=String(url.searchParams.get('date')||''),treatmentId=String(url.searchParams.get('treatment_id')||'');
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)||!treatmentId)return json({error:'Choose a date and treatment.'},400);
+  const treatment=await env.DB.prepare('SELECT duration FROM treatments WHERE id=? AND active=1').bind(treatmentId).first();
+  if(!treatment)return json({error:'Treatment unavailable.'},404);
+  const duration=Math.max(1,Number(treatment.duration||0)),fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Nicosia',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const parts=d=>Object.fromEntries(fmt.formatToParts(d).map(p=>[p.type,p.value]));
+  const rows=await env.DB.prepare("SELECT start_at,duration,status,hold_expires_at FROM bookings WHERE status='confirmed' OR (status='pending' AND hold_expires_at IS NOT NULL AND unixepoch(hold_expires_at)>unixepoch('now'))").all();
+  const busy=(rows.results||[]).map(r=>({start:Date.parse(r.start_at),end:Date.parse(r.start_at)+Number(r.duration||0)*60000}));
+  const slots=[],now=Date.now();
+  for(let t=Date.parse(day+'T00:00:00Z')-86400000;t<=Date.parse(day+'T23:59:00Z')+86400000;t+=15*60000){
+   const d=new Date(t),p=parts(d),localDay=p.year+'-'+p.month+'-'+p.day,h=Number(p.hour),m=Number(p.minute);
+   if(localDay!==day||p.weekday==='Sun'||h<9||h>=19||(h*60+m+duration)>19*60||t<now+30*60000)continue;
+   if(busy.some(b=>t<b.end&&t+duration*60000>b.start))continue;
+   slots.push({value:d.toISOString(),label:String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')});
+  }
+  return json({slots,openingHours:'Monday–Saturday, 09:00–19:00',timezone:'Europe/Nicosia'});
+ }
  if(url.pathname==='/api/booking-requests'&&req.method==='POST'){
   if(!sameOrigin(req))return json({error:'Invalid origin'},403);
   let b={};try{b=await req.json()}catch{return json({error:'Invalid request'},400)}
