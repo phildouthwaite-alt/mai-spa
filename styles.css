@@ -65,22 +65,13 @@ h1{font-family:var(--serif);font-size:clamp(56px,6vw,76px);line-height:.96;color
 @media(max-width:900px){.site-header{height:78px}.brand{width:220px;height:68px}.brand img{width:215px;height:64px}.main-nav{top:78px;background:#080808}.hero{height:570px}.hero-photo{left:36%;background-position:56% center}.hero-copy{left:5%;max-width:330px}.hero-copy .eyebrow{font-size:20px}h1{font-size:60px}.qualities b{font-size:11px}.promo-grid{grid-template-columns:1fr}.gift-panel,.story-panel{min-height:230px}.site-footer{grid-template-columns:1fr 1fr;row-gap:15px}.footer-brand,.footer-social{border-right:0}.footer-address{border-right:0}.maigroup-footer{padding:0}.maigroup-footer img{max-width:210px}}
 @media(max-width:600px){.hero{height:620px}.hero-photo{inset:0;background-position:60% center;opacity:.68}.hero-shade{background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.42)),linear-gradient(0deg,#0007,transparent)}.hero-copy{left:7%;right:5%;top:52%;max-width:340px}.hero-copy .eyebrow{font-size:19px}h1{font-size:58px}.hero-intro{font-size:15px}.hero-actions .button{width:100%;max-width:310px}.qualities{grid-template-columns:1fr 1fr;padding:12px 5%;gap:8px}.qualities div{justify-content:flex-start;border:0;gap:9px}.qualities b{font-size:10px}.line-icon{font-size:30px}.treatment-feature{grid-template-columns:1fr}.treatment-feature-copy{padding:25px 6%}.treatment-feature-copy>p:not(.eyebrow){font-size:13px}.treatment-feature-image{min-height:160px}.gift-panel{grid-template-columns:58% 42%;padding:18px 5%;min-height:230px}.gift-panel h2{font-size:29px}.gift-panel-copy>p:not(.eyebrow){font-size:12px}.voucher-values{gap:3px}.voucher-values span{font-size:10px;padding:3px 6px}.gift-panel .button{min-width:0;font-size:9px;padding:11px}.voucher-card{padding:7px}.voucher-card img{height:32px}.voucher-card strong{font-size:19px}.story-panel{grid-template-columns:62% 38%;min-height:220px}.story-panel-copy{padding:18px 7%}.story-panel h2{font-size:28px}.story-panel-copy>p:not(.eyebrow){font-size:11px}.story-panel .button{min-width:0;font-size:9px;padding:10px}.story-panel-image{min-height:220px}.booking-banner{grid-template-columns:1fr}.lotus-image{min-height:140px}.booking-copy{padding:22px 5%}.booking-copy h2{font-size:36px}.site-footer{grid-template-columns:1fr 1fr;padding:18px 5%;gap:15px}.footer-brand img{height:62px}.footer-social{padding:0 5px}.footer-social strong{font-size:11px}.footer-address{padding:0 5px}.footer-address p{font-size:10px}.maigroup-footer img{height:65px}.footer-brand{padding:0 8px 0 0}}
 
-
-/* Final homepage composition refinements from approved MaiSpa artwork */
-.hero{height:610px}
-.hero-photo{left:43%;background-position:center 46%}
-.hero-photo:before{content:"";position:absolute;z-index:2;top:3%;left:50%;transform:translateX(-50%);width:min(42%,330px);height:105px;background:url('mai-logo.jpg') center/contain no-repeat;filter:drop-shadow(0 0 10px #f4a91b)}
-.hero-photo:after{content:"maispa\\A THAI MASSAGE & THERAPY\\A a Mai Group company | www.maispa.eu";white-space:pre;position:absolute;z-index:3;top:34%;left:50%;transform:translateX(-50%);width:64%;min-height:92px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px 8px;color:#f5bd4a;background:linear-gradient(180deg,#090909,#17130d);border-top:4px solid #e8a82c;border-bottom:4px solid #e8a82c;box-shadow:0 8px 20px #000b;font-family:var(--sans);font-weight:800;font-size:clamp(17px,2.1vw,27px);line-height:1.28;text-shadow:0 1px 5px #000}
-.hero-photo:after{font-size:clamp(16px,2vw,25px)}
-.treatment-feature{grid-template-columns:52% 48%;min-height:205px}
-.treatment-feature-image{background-position:center;background-size:cover}
-.gift-panel{min-height:235px}
-.voucher-card{position:relative;background:linear-gradient(135deg,#fff5d9 0%,#f2d18a 48%,#d99e37 100%);border:4px double #95621d;border-radius:7px;box-shadow:0 12px 25px #0009,inset 0 0 0 5px #fff5;width:100%;max-width:245px;aspect-ratio:1.48;transform:rotate(8deg);overflow:visible}
-.voucher-card:after{content:"";position:absolute;right:-12px;bottom:-25px;width:78px;height:40px;background:linear-gradient(135deg,#f8cf52,#b97813);clip-path:polygon(0 0,100% 0,80% 100%,45% 68%,0 100%);filter:drop-shadow(0 3px 4px #0007)}
-.voucher-card img{width:72%;height:46px;object-fit:contain;mix-blend-mode:multiply}
-.voucher-card strong{font:italic 26px var(--serif);color:#281807;margin-top:8px}
-.story-panel{min-height:235px}
-.site-footer{grid-template-columns:28% 18% 28% 26%;min-height:125px}
-.maigroup-footer img{object-fit:contain;mix-blend-mode:screen}
-@media(max-width:900px){.hero-photo{left:36%}.hero-photo:before{width:44%;height:90px;top:4%}.hero-photo:after{top:36%;width:70%;font-size:17px}}
-@media(max-width:600px){.hero-photo:before{width:54%;height:75px;top:8%;left:67%}.hero-photo:after{top:39%;left:66%;width:68%;min-height:70px;font-size:13px;padding:8px 4px}.hero-photo{left:0}.hero-shade{z-index:1}.hero-copy{z-index:4}.gift-panel{min-height:230px}.site-footer{grid-template-columns:1fr 1fr}}
+/* Approved MaiSpa homepage: remove text/logo overlays from the storefront photograph.
+   The branding belongs in the designed storefront image itself, not as CSS text. */
+.hero-photo:before,
+.hero-photo:after{content:none!important;display:none!important}
+.hero-photo{background-position:center 46%}
+.qualities{background:#080808;color:#fff;border:0;padding:12px 4%;min-height:72px}
+.qualities div{border-right:1px solid #d59b28;min-height:46px;gap:15px}
+.qualities b{font-size:13px;letter-spacing:0;text-transform:none;text-align:left;font-weight:500}
+.line-icon{font-size:40px;color:#f1b83f}
+@media(max-width:900px){.hero-photo:before,.hero-photo:after{display:none!important}}
