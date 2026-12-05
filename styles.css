@@ -75,3 +75,17 @@ h1{font-family:var(--serif);font-size:clamp(56px,6vw,76px);line-height:.96;color
 .qualities b{font-size:13px;letter-spacing:0;text-transform:none;text-align:left;font-weight:500}
 .line-icon{font-size:40px;color:#f1b83f}
 @media(max-width:900px){.hero-photo:before,.hero-photo:after{display:none!important}}
+
+
+/* MaiSpa approved storefront branding: real HTML overlays, not generated pseudo-text */
+.hero{isolation:isolate}
+.hero-photo{z-index:0}
+.hero-shade{z-index:1}
+.storefront-brand{position:absolute;z-index:2;left:67%;top:12%;width:250px;height:112px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.storefront-brand img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 8px #0008)}
+.storefront-sign{position:absolute;z-index:2;left:59%;top:42%;width:35%;min-height:96px;padding:12px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#111,#050505);border:2px solid #d99a25;box-shadow:0 7px 18px #0009;color:#fff;text-align:center;pointer-events:none}
+.storefront-sign strong{font:700 clamp(25px,3vw,42px)/1 Arial,sans-serif;color:#f2ad30;letter-spacing:-1px}
+.storefront-sign span{font:600 clamp(10px,1.1vw,15px)/1.4 Arial,sans-serif;margin-top:5px}
+.storefront-sign small{font:400 clamp(8px,.8vw,11px)/1.3 Arial,sans-serif;margin-top:2px;color:#ddd}
+@media(max-width:900px){.storefront-brand{left:58%;top:15%;width:190px;height:82px}.storefront-sign{left:48%;top:43%;width:46%;min-height:75px}}
+@media(max-width:600px){.storefront-brand{left:48%;top:14%;width:155px;height:70px}.storefront-sign{left:43%;top:42%;width:52%;min-height:66px;padding:8px 6px}.storefront-sign strong{font-size:23px}.storefront-sign span{font-size:8px}.storefront-sign small{font-size:7px}}
