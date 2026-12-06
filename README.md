@@ -34,12 +34,15 @@ Apply these SQL files to the same D1 database, in numerical order, before using 
 5. `migrations/0005_site_content.sql` — editable public website content.
 6. `migrations/0006_public_booking.sql` — public booking request rate-limit storage.
 7. `migrations/0007_finance.sql` — expense categories and business expense records.
+8. `migrations/0008_booking_holds.sql` — 30-minute public booking holds.
+9. `migrations/0009_booking_calendar.sql` — Microsoft 365 calendar event references.
+10. `migrations/0010_notification_preferences.sql` — explicit customer opt-ins for SMS and WhatsApp appointment updates.
 
 Do not apply these migrations to a different database from the Worker `DB` binding.
 
 ## Cloudflare deployment checklist
 1. Confirm the D1 database `mai-spa-db` exists and that its ID matches `wrangler.toml`.
-2. Apply migrations 0001–0006 in numerical order using the Cloudflare D1 Console.
+2. Apply migrations 0001–0010 in numerical order using the Cloudflare D1 Console before deploying the matching Worker code.
 3. Confirm Worker bindings: `DB` points to `mai-spa-db`; `ASSETS` points to the static asset directory. Confirm `worker/index.js` is the Worker entry point and backend/config/migration files are excluded from public assets.
 4. Confirm the Worker secret `BOOTSTRAP_SECRET` is configured. Do not put this secret in GitHub or public messages.
 5. Deploy the Worker and confirm `maispa.eu` and `www.maispa.eu` are routed to it.
@@ -48,6 +51,14 @@ Do not apply these migrations to a different database from the Worker `DB` bindi
 8. Test the public content editor and verify changes appear on the public pages.
 9. Do not enter real customer information until migrations, deployment, access controls and end-to-end tests are verified.
 
+## Messaging configuration
+
+- Email uses Microsoft Graph from `bookings@maispa.eu` and requires Worker secrets `MS_TENANT_ID`, `MS_CLIENT_ID`, and `MS_CLIENT_SECRET`.
+- SMS uses Twilio and requires Worker secrets `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER`.
+- WhatsApp uses the Meta WhatsApp Cloud API and requires Worker secrets `META_WA_PHONE_NUMBER_ID`, `META_WA_ACCESS_TOKEN`, and `META_WA_BOOKING_TEMPLATE_NAME`. Optional secrets: `META_WA_API_VERSION` and `META_WA_TEMPLATE_LANGUAGE`.
+- The admin Notifications panel provides connection status and controlled test sends. WhatsApp free-form test messages may only be accepted during an open 24-hour customer service window; automated appointment updates use the approved template name configured above.
+- Public booking forms request separate, optional consent for SMS and WhatsApp service updates. Unchecked preferences are stored as off. No marketing messages are sent by these notification routes.
+
 ## Security notes
 The Worker enforces server-side role permissions, session cookies, CSRF checks on authenticated write requests, password hashing with PBKDF2-HMAC-SHA256 (100,000 iterations) and login attempt limits. This code-level protection does not replace deployment verification, HTTPS, secure Cloudflare configuration or appropriate staff access controls.
 
@@ -55,7 +66,8 @@ The Worker enforces server-side role permissions, session cookies, CSRF checks o
 - Live card terminal integration (including Revolut/JCC).
 - Gift voucher redemption, balance tracking and payment validation.
 - Secure gallery image upload and replacement.
-- Automated customer booking confirmations/reminders.
+- Provider configuration and live end-to-end testing for email, SMS and WhatsApp.
+- Approved Meta WhatsApp booking-update template configuration (five body placeholders: customer name, treatment, status, date, time).
 - Final confirmation of treatment catalogue, prices, contact details, opening hours and other launch content.
 
 ## Deployment status
