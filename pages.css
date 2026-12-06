@@ -180,3 +180,74 @@ footer small{color:#928879;font-size:10px}
  .price-list>div,.price-list .price-item{padding:15px 12px}
  .booking-page #public-booking-form{padding:16px}
 }
+
+
+/* Final homepage-matched header and page proportions */
+.site-header{
+ position:absolute;top:0;left:0;right:0;height:118px;width:100%;
+ padding:0 4.3%;display:flex;align-items:center;justify-content:space-between;
+ background:#080808;z-index:100;border:0
+}
+.brand{flex:0 0 430px;width:430px;height:112px;display:flex;align-items:center;justify-content:flex-start}
+.brand img{width:430px;height:108px;max-width:100%;object-fit:contain;object-position:left center;mix-blend-mode:screen}
+.main-nav{flex:1;display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,2.1vw,36px);margin-left:clamp(24px,3vw,52px)}
+.main-nav a{font-size:clamp(14px,1.35vw,22px);font-weight:600;letter-spacing:-.025em;color:#f8f5ef;white-space:nowrap;text-transform:uppercase;text-decoration:none}
+.main-nav a:hover,.main-nav a.active{color:#f4bd3e}
+.main-nav a.active:after{content:"";position:absolute;left:0;right:0;height:5px;bottom:-17px;background:#f0b52e}
+.main-nav .nav-book{display:none}
+.menu-toggle{display:none}
+.inner-main{padding-top:118px}
+.page-hero{min-height:330px;padding:70px 6% 40px}
+.page-hero:before{background-image:url('mai-spa-hero-dusk.jpg');background-position:center 45%;opacity:.58}
+.page-hero:after{background:linear-gradient(90deg,rgba(0,0,0,.98) 0%,rgba(0,0,0,.86) 32%,rgba(0,0,0,.28) 100%)}
+.page-content,.page-content.split{background:#fff0dc;color:#171512}
+.page-content h2,.page-content h3{color:#171512}
+.page-content p{color:#51483c}
+.page-content a:not(.button){color:#94620f}
+.page-image{border:1px solid #c69a43;box-shadow:0 12px 30px rgba(0,0,0,.14)}
+#public-treatments-list .treatment-card,.treatments-section .treatment-card{
+ background:#171512;border:1px solid #c59637;border-radius:2px;box-shadow:0 9px 22px rgba(0,0,0,.15)
+}
+#public-treatments-list .card-copy h3,.treatments-section .card-copy h3{color:#f4d99e}
+#public-treatments-list .card-copy p,.treatments-section .card-copy p{color:#eee2cf}
+.price-list>div,.price-list .price-item{background:#fff8ee;border-bottom:1px solid #dfcfb4}
+.price-list span,.price-list .price-item span{color:#756b5e}
+.price-list b,.price-list .price-item b{color:#9b6a12}
+.gallery-page-grid figure{background:#fff8ee;border:1px solid #dfc99e}
+.gallery-page-grid figcaption{color:#2b241a}
+.location-map-section{background:#fff0dc}
+.booking-page #public-booking-form{background:#fff8ee;border:1px solid #dfc99e}
+.booking-page #public-booking-form label{color:#453a2b}
+.booking-page #public-booking-form input,.booking-page #public-booking-form select,.booking-page #public-booking-form textarea{background:#fff;color:#171512;border:1px solid #cdbb9c}
+.booking-page .notification-consent{background:#f4eadb;border-color:#d8c29a}
+.booking-page .notification-consent label,.booking-page .notification-consent small{color:#51483c!important}
+footer{width:100%;background:#080808;border-top:1px solid #b98522}
+@media(max-width:1250px) and (min-width:901px){
+ .site-header{padding:0 3%}
+ .brand{flex-basis:340px;width:340px}
+ .brand img{width:340px}
+ .main-nav{margin-left:22px;gap:15px}
+ .main-nav a{font-size:clamp(13px,1.25vw,17px)}
+}
+@media(max-width:900px){
+ .site-header{height:88px;padding:0 5%}
+ .brand{flex:0 1 330px;width:330px;height:82px}
+ .brand img{width:330px;height:80px}
+ .menu-toggle{display:block;color:#f4bd3e;background:transparent;border:0;font-size:32px;cursor:pointer}
+ .main-nav{display:none;position:absolute;top:88px;left:0;right:0;margin:0;padding:22px 6%;background:#080808;border-top:1px solid #9d7425;flex-direction:column;align-items:stretch;gap:20px}
+ .main-nav.open{display:flex}
+ .main-nav a{font-size:16px}
+ .main-nav a.active:after{display:none}
+ .inner-main{padding-top:88px}
+ .page-hero{min-height:280px;padding:62px 5% 34px}
+}
+@media(max-width:600px){
+ .site-header{height:76px;padding:0 4%}
+ .brand{flex-basis:260px;width:260px;height:72px}
+ .brand img{width:260px;height:68px}
+ .menu-toggle{font-size:28px}
+ .main-nav{top:76px}
+ .inner-main{padding-top:76px}
+ .page-hero{min-height:230px;padding:55px 5% 28px}
+ .page-hero h1{font-size:clamp(40px,11vw,56px)}
+}
