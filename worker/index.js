@@ -63,8 +63,15 @@ async function notifyBooking(env,booking,kind){
  const tasks=[];
  tasks.push(sendMaiSpaEmail(env,'bookings@maispa.eu',subject, '<h2>'+staffText+'</h2>'+details));
  if(email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))tasks.push(sendMaiSpaEmail(env,email,kind==='requested'?'We received your MaiSpa booking request':subject,'<h2>Dear '+name+'</h2><p>'+customerText+'</p>'+details+'<p>MaiSpa</p>'));
+ if(booking.sms_opt_in&&env.TWILIO_ACCOUNT_SID&&env.TWILIO_AUTH_TOKEN&&env.TWILIO_FROM_NUMBER){
+  const sms='MaiSpa: '+booking.customer_name+', your '+booking.treatment_name+' appointment '+(kind==='requested'?'has been requested (not confirmed)':kind==='confirmed'?'is confirmed':'has been cancelled')+' for '+date+'.';
+  tasks.push(sendTwilioText(env,phone,sms).then(()=>({channel:'sms'})));
+ }
+ if(booking.whatsapp_opt_in&&env.META_WA_PHONE_NUMBER_ID&&env.META_WA_ACCESS_TOKEN&&env.META_WA_BOOKING_TEMPLATE_NAME){
+  tasks.push(sendWhatsAppTemplate(env,phone,booking,kind).then(()=>({channel:'whatsapp'})));
+ }
  const results=await Promise.allSettled(tasks);
- for(const result of results)if(result.status==='rejected')console.error('MaiSpa email notification failed',result.reason);
+ for(let i=0;i<results.length;i++)if(results[i].status==='rejected')console.error('MaiSpa notification delivery failed',results[i].reason);
 }
 
 async function notificationStatus(env){
@@ -85,6 +92,17 @@ async function sendTwilioText(env,to,body){
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error('Twilio SMS send failed: '+response.status+' '+String(data.message||JSON.stringify(data)).slice(0,250));
  return data.sid||'accepted';
+}
+async function sendWhatsAppTemplate(env,to,booking,kind){
+ if(!env.META_WA_PHONE_NUMBER_ID||!env.META_WA_ACCESS_TOKEN||!env.META_WA_BOOKING_TEMPLATE_NAME)throw new Error('WhatsApp booking template is not configured');
+ const version=String(env.META_WA_API_VERSION||'v22.0').replace(/^v?/,'v');
+ const status=kind==='requested'?'has been requested (not confirmed)':kind==='confirmed'?'is confirmed':'has been cancelled';
+ const start=new Date(booking.start_at),date=bookingDate(start),time=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Nicosia',hour:'2-digit',minute:'2-digit'}).format(start);
+ const params=[booking.customer_name,booking.treatment_name,status,date,time].map(value=>({type:'text',text:String(value||'').slice(0,200)}));
+ const response=await fetch('https://graph.facebook.com/'+version+'/'+encodeURIComponent(env.META_WA_PHONE_NUMBER_ID)+'/messages',{method:'POST',headers:{authorization:'Bearer '+env.META_WA_ACCESS_TOKEN,'content-type':'application/json'},body:JSON.stringify({messaging_product:'whatsapp',to:String(to).replace(/\D/g,''),type:'template',template:{name:env.META_WA_BOOKING_TEMPLATE_NAME,language:{code:env.META_WA_TEMPLATE_LANGUAGE||'en'},components:[{type:'body',parameters:params}]}})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error('WhatsApp template send failed: '+response.status+' '+JSON.stringify(data).slice(0,300));
+ return data.messages?.[0]?.id||'accepted';
 }
 async function api(req,env,url){
  if(url.pathname==='/api/notifications/status'&&req.method==='GET'){
@@ -261,12 +279,14 @@ async function api(req,env,url){
   const treatment=await env.DB.prepare('SELECT id,name,price,duration FROM treatments WHERE id=? AND active=1').bind(treatmentId).first();
   if(!treatment)return json({error:'That treatment is no longer available. Please refresh and choose another.'},400);
   const normalizedPhone=phone.replace(/[\s().-]/g,'');
+  const smsOptIn=b.sms_opt_in===true||b.sms_opt_in==='true'?1:0,whatsappOptIn=b.whatsapp_opt_in===true||b.whatsapp_opt_in==='true'?1:0;
   let customer=await env.DB.prepare('SELECT id FROM customers WHERE phone=?').bind(normalizedPhone).first();
-  if(!customer){const customerId=uuid();await env.DB.prepare('INSERT OR IGNORE INTO customers(id,name,phone,email,notes) VALUES(?,?,?,?,?)').bind(customerId,name,normalizedPhone,email,'').run();customer=await env.DB.prepare('SELECT id FROM customers WHERE phone=?').bind(normalizedPhone).first()}
+  if(!customer){const customerId=uuid();await env.DB.prepare('INSERT OR IGNORE INTO customers(id,name,phone,email,notes,sms_opt_in,whatsapp_opt_in) VALUES(?,?,?,?,?,?,?)').bind(customerId,name,normalizedPhone,email,'',smsOptIn,whatsappOptIn).run();customer=await env.DB.prepare('SELECT id FROM customers WHERE phone=?').bind(normalizedPhone).first()}
+  else await env.DB.prepare('UPDATE customers SET name=?,email=?,sms_opt_in=?,whatsapp_opt_in=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(name,email,smsOptIn,whatsappOptIn,customer.id).run();
   const id=uuid(),localStart=start.toISOString(),duration=Math.max(1,Number(treatment.duration||0)),holdExpires=new Date(Date.now()+30*60000).toISOString();
   const inserted=await env.DB.prepare("INSERT INTO bookings(id,customer_id,customer_name,customer_phone,treatment_id,treatment_name,therapist,start_at,duration,price,status,notes,hold_expires_at) SELECT ?,?,?,?,?,?,'',?,?,?,'pending',?,? WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE (status='confirmed' OR (status='pending' AND hold_expires_at IS NOT NULL AND unixepoch(hold_expires_at)>unixepoch('now'))) AND julianday(start_at)<julianday(?) AND julianday(start_at)+duration/1440.0>julianday(?))").bind(id,customer?.id||null,name,normalizedPhone,treatment.id,treatment.name,localStart,duration,Number(treatment.price||0),notes,holdExpires,new Date(start.getTime()+duration*60000).toISOString(),localStart).run();
   if(!inserted.meta?.changes)return json({error:'That appointment time has just been taken. Please choose another time.'},409);
-  await notifyBooking(env,{id,customer_name:name,customer_phone:normalizedPhone,customer_email:email,treatment_name:treatment.name,start_at:localStart},'requested');
+  await notifyBooking(env,{id,customer_name:name,customer_phone:normalizedPhone,customer_email:email,treatment_name:treatment.name,start_at:localStart,sms_opt_in:smsOptIn,whatsapp_opt_in:whatsappOptIn},'requested');
   return json({ok:true,reference:id,holdExpiresAt:holdExpires,message:'Your request has been received. This time is held for 30 minutes while MaiSpa reviews your request.'},201);
  }
  if(url.pathname==='/api/treatments'&&(req.method==='GET'||req.method==='POST')){
@@ -286,7 +306,7 @@ async function api(req,env,url){
   const b=await req.json(),id=uuid(),start=new Date(String(b.start_at||'')),duration=Math.max(1,Number(b.duration||0)),status=String(b.status||'pending');if(!b.customer_name||!b.customer_phone||!b.treatment_name||!Number.isFinite(start.getTime()))return json({error:'Customer, phone, treatment and valid start time required'},400);if(status==='confirmed'){const end=new Date(start.getTime()+duration*60000).toISOString();const conflict=await env.DB.prepare("SELECT id FROM bookings WHERE (status='confirmed' OR (status='pending' AND hold_expires_at IS NOT NULL AND unixepoch(hold_expires_at)>unixepoch('now'))) AND julianday(start_at)<julianday(?) AND julianday(start_at)+duration/1440.0>julianday(?) LIMIT 1").bind(end,start.toISOString()).first();if(conflict)return json({error:'This time overlaps another confirmed or temporarily held booking.'},409)}const holdExpires=status==='pending'?new Date(Date.now()+30*60000).toISOString():null;await env.DB.prepare('INSERT INTO bookings(id,customer_id,customer_name,customer_phone,treatment_id,treatment_name,therapist,start_at,duration,price,status,notes,hold_expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,b.customer_id||null,String(b.customer_name),String(b.customer_phone),b.treatment_id||null,String(b.treatment_name),String(b.therapist||''),start.toISOString(),duration,Number(b.price||0),status,String(b.notes||''),holdExpires).run();await audit(env.DB,p.user.id,'booking_created',id);return json({id},201)
  }
  if(url.pathname.startsWith('/api/bookings/')&&req.method==='PATCH'){
-  const p=await requireUser(req,env,'bookings');if(p.error)return p.error;const id=url.pathname.split('/').pop(),b=await req.json();const current=await env.DB.prepare('SELECT b.*,c.email AS customer_email FROM bookings b LEFT JOIN customers c ON c.id=b.customer_id WHERE b.id=?').bind(id).first();if(!current)return json({error:'Booking not found'},404);const fields={...current,...b};
+  const p=await requireUser(req,env,'bookings');if(p.error)return p.error;const id=url.pathname.split('/').pop(),b=await req.json();const current=await env.DB.prepare('SELECT b.*,c.email AS customer_email,c.sms_opt_in,c.whatsapp_opt_in FROM bookings b LEFT JOIN customers c ON c.id=b.customer_id WHERE b.id=?').bind(id).first();if(!current)return json({error:'Booking not found'},404);const fields={...current,...b};
   if(fields.status==='confirmed'){const conflict=await env.DB.prepare("SELECT id FROM bookings WHERE id<>? AND (status='confirmed' OR (status='pending' AND hold_expires_at IS NOT NULL AND unixepoch(hold_expires_at)>unixepoch('now'))) AND julianday(start_at)<julianday(?) AND julianday(start_at)+duration/1440.0>julianday(?) LIMIT 1").bind(id,new Date(new Date(fields.start_at).getTime()+Number(fields.duration||0)*60000).toISOString(),fields.start_at).first();if(conflict)return json({error:'This time overlaps another confirmed or temporarily held booking.'},409)}
   await env.DB.prepare('UPDATE bookings SET customer_id=?,customer_name=?,customer_phone=?,treatment_id=?,treatment_name=?,therapist=?,start_at=?,duration=?,price=?,status=?,notes=?,hold_expires_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(fields.customer_id||null,fields.customer_name,fields.customer_phone,fields.treatment_id||null,fields.treatment_name,fields.therapist||'',fields.start_at,Number(fields.duration||0),Number(fields.price||0),fields.status||'pending',fields.notes||'',fields.status==='pending'?(current.hold_expires_at||new Date(Date.now()+30*60000).toISOString()):null,id).run();
   let calendarSync='not_required';
