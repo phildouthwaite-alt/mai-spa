@@ -11,12 +11,12 @@
 html,body{margin:0;padding:0;background:#080706;width:100%;min-height:100%}
 body{overflow-x:hidden}
 .approved-design{display:block;width:100%;height:auto;margin:0 auto}
-.homepage-artwork{position:relative;width:100%;max-width:1024px;margin:0 auto;line-height:0}
+.homepage-artwork{position:relative;width:100%;max-width:none;margin:0 auto;line-height:0}
 .homepage-hotspot{position:absolute;display:block;z-index:2;line-height:normal;background:transparent;border:0;border-radius:3px;text-decoration:none;color:transparent;font-size:0;overflow:hidden}
 .homepage-hotspot:focus-visible{outline:3px solid #f4bd4e;outline-offset:2px;background:rgba(244,189,78,.12)}
 /* Transparent hit areas sit over the buttons and navigation in the approved artwork.
    The artwork itself is untouched; percentage positioning keeps every link responsive. */
-.hot-home{left:35.5%;top:.35%;width:7.3%;height:2.5%}
+.hot-logo{left:4.2%;top:.8%;width:26%;height:8.7%;z-index:3}\n.hot-home{left:35.5%;top:.35%;width:7.3%;height:2.5%}
 .hot-story{left:43.1%;top:.35%;width:8.1%;height:2.5%}
 .hot-treatments{left:51.4%;top:.35%;width:8.8%;height:2.5%}
 .hot-vouchers{left:60.3%;top:.35%;width:10.4%;height:2.5%}
@@ -36,7 +36,7 @@ body{overflow-x:hidden}
 <body>
 <main class="homepage-artwork" aria-label="MaiSpa homepage">
 <img class="approved-design" src="approved-homepage.png.png" alt="MaiSpa Thai Massage and Therapy — approved homepage design">
-<nav aria-label="Homepage navigation">
+<a class="homepage-hotspot hot-logo" href="index.html" aria-label="MaiSpa home" title="Home"></a>\n<nav aria-label="Homepage navigation">
 <a class="homepage-hotspot hot-home" href="index.html" aria-label="Home">Home</a>
 <a class="homepage-hotspot hot-story" href="story.html" aria-label="Our Story">Our Story</a>
 <a class="homepage-hotspot hot-treatments" href="treatments.html" aria-label="Treatments">Treatments</a>
@@ -47,7 +47,7 @@ body{overflow-x:hidden}
 </nav>
 <a class="homepage-hotspot hot-book-hero" href="booking.html" aria-label="Book your experience">Book your experience</a>
 <a class="homepage-hotspot hot-whatsapp-hero" href="https://wa.me/35795551050" target="_blank" rel="noopener noreferrer" aria-label="Contact MaiSpa on WhatsApp">WhatsApp us</a>
-<a class="homepage-hotspot hot-view-treatments" href="treatments.html" aria-label="View treatments">View treatments</a>
+<a class="homepage-hotspot hot-view-treatments" href="treatments.html" aria-label="View treatments" title="View treatments">View treatments</a>
 <a class="homepage-hotspot hot-voucher-request" href="vouchers.html" aria-label="Purchase or request gift vouchers">Purchase gift vouchers</a>
 <a class="homepage-hotspot hot-story-read" href="story.html" aria-label="Read our story">Read our story</a>
 <a class="homepage-hotspot hot-book-footer" href="booking.html" aria-label="Book your experience">Book your experience</a>
