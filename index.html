@@ -13,7 +13,7 @@ body{overflow-x:hidden}
 .approved-design{display:block;width:100%;height:auto;margin:0 auto}
 .homepage-artwork{position:relative;width:100%;max-width:none;margin:0 auto;line-height:0}
 .homepage-hotspot{position:absolute;display:block;z-index:2;line-height:normal;background:transparent;border:0;border-radius:3px;text-decoration:none;color:transparent;font-size:0;overflow:hidden}
-.homepage-hotspot:focus-visible{outline:3px solid #f4bd4e;outline-offset:2px;background:rgba(244,189,78,.12)}
+.homepage-hotspot:focus-visible{outline:none;background:transparent;box-shadow:none}
 /* Transparent hit areas sit over the buttons and navigation in the approved artwork.
    The artwork itself is untouched; percentage positioning keeps every link responsive. */
 .hot-logo{left:4.2%;top:.8%;width:26%;height:8.7%;z-index:3}
@@ -31,7 +31,7 @@ body{overflow-x:hidden}
 .hot-story-read{left:57.0%;top:73.0%;width:20.0%;height:2.7%}
 .hot-book-footer{left:57.0%;top:86.0%;width:23.0%;height:2.8%}
 .hot-contact-footer{left:31.0%;top:94.0%;width:20.0%;height:4.5%}
-@media(prefers-reduced-motion:no-preference){.homepage-hotspot{transition:background-color .15s ease}.homepage-hotspot:hover{background:rgba(244,189,78,.08)}}
+/* Invisible hotspots remain visually transparent on hover and focus. */\n.homepage-hotspot:hover,.homepage-hotspot:active{background:transparent;outline:none;box-shadow:none}
 </style>
 </head>
 <body>
