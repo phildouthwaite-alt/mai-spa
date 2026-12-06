@@ -123,3 +123,12 @@ h1{font-family:var(--serif);font-size:clamp(56px,6vw,76px);line-height:.96;color
 .copyright{background:#080808;color:#8e877a;text-align:center;padding:8px;font-size:10px}
 @media(max-width:900px){.storefront-sign{left:49%;top:17%;width:47%;min-height:90px}.site-footer{grid-template-columns:1fr 1fr}.footer-address,.maigroup-footer{border-left:0}}
 @media(max-width:600px){.storefront-sign{left:43%;top:18%;width:53%;min-height:72px;padding:7px}.storefront-sign strong{font-size:24px}.storefront-sign span{font-size:8px}.storefront-sign small{font-size:7px}.hero-copy{top:55%;left:7%;right:7%}.hero-copy .eyebrow{font-size:18px}.site-footer{grid-template-columns:1fr;gap:12px}.footer-social,.footer-address,.maigroup-footer{border-left:0;border-top:1px solid #b98522;padding:12px 0}}
+
+
+/* Shared transparent brand navigation and accessible image-button hotspots */
+.brand{cursor:pointer;outline-offset:4px}
+.brand:focus-visible{outline:2px solid var(--gold-light);border-radius:3px}
+.brand img{pointer-events:none}
+.homepage-artwork{width:100%;max-width:none}
+.homepage-hotspot{cursor:pointer}
+.homepage-hotspot:focus-visible{outline:3px solid #f6c75c;outline-offset:2px;background:rgba(246,199,92,.14)}
