@@ -70,10 +70,40 @@ async function notifyBooking(env,booking,kind){
 async function notificationStatus(env){
  return {email:{provider:'Microsoft 365',configured:!!(env.MS_TENANT_ID&&env.MS_CLIENT_ID&&env.MS_CLIENT_SECRET),mailbox:'bookings@maispa.eu'},whatsapp:{provider:'Meta WhatsApp Cloud API',configured:!!(env.META_WA_PHONE_NUMBER_ID&&env.META_WA_ACCESS_TOKEN)},sms:{provider:'Twilio SMS',configured:!!(env.TWILIO_ACCOUNT_SID&&env.TWILIO_AUTH_TOKEN&&env.TWILIO_FROM_NUMBER)}};
 }
+async function sendWhatsAppText(env,to,body){
+ if(!env.META_WA_PHONE_NUMBER_ID||!env.META_WA_ACCESS_TOKEN)throw new Error('Meta WhatsApp Cloud API secrets are not configured');
+ const version=String(env.META_WA_API_VERSION||'v22.0').replace(/^v?/,'v');
+ const response=await fetch('https://graph.facebook.com/'+version+'/'+encodeURIComponent(env.META_WA_PHONE_NUMBER_ID)+'/messages',{method:'POST',headers:{authorization:'Bearer '+env.META_WA_ACCESS_TOKEN,'content-type':'application/json'},body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',to:String(to).replace(/\D/g,''),type:'text',text:{preview_url:false,body:String(body).slice(0,1000)}})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error('WhatsApp send failed: '+response.status+' '+JSON.stringify(data).slice(0,300));
+ return data.messages?.[0]?.id||'accepted';
+}
+async function sendTwilioText(env,to,body){
+ if(!env.TWILIO_ACCOUNT_SID||!env.TWILIO_AUTH_TOKEN||!env.TWILIO_FROM_NUMBER)throw new Error('Twilio SMS secrets are not configured');
+ const sid=env.TWILIO_ACCOUNT_SID,auth=btoa(sid+':'+env.TWILIO_AUTH_TOKEN);
+ const response=await fetch('https://api.twilio.com/2010-04-01/Accounts/'+encodeURIComponent(sid)+'/Messages.json',{method:'POST',headers:{authorization:'Basic '+auth,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({To:String(to),From:String(env.TWILIO_FROM_NUMBER),Body:String(body).slice(0,1400)})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error('Twilio SMS send failed: '+response.status+' '+String(data.message||JSON.stringify(data)).slice(0,250));
+ return data.sid||'accepted';
+}
 async function api(req,env,url){
  if(url.pathname==='/api/notifications/status'&&req.method==='GET'){
   const c=await requireUser(req,env,'settings');if(c.error)return c.error;
   return json({channels:await notificationStatus(env)});
+ }
+ if(url.pathname==='/api/notifications/test/whatsapp'&&req.method==='POST'){
+  const c=await requireUser(req,env,'settings');if(c.error)return c.error;
+  let b={};try{b=await req.json()}catch{return json({error:'Invalid JSON'},400)}
+  const phone=String(b.phone||'').trim();if(phone.replace(/\D/g,'').length<8)return json({error:'Enter the recipient phone in international format, e.g. 3579XXXXXXX'},400);
+  try{const id=await sendWhatsAppText(env,phone,'MaiSpa WhatsApp connection test. Your WhatsApp Business messaging connection is working.');await audit(env.DB,c.user.id,'notification_test_whatsapp',null,{recipient:phone});return json({ok:true,channel:'whatsapp',messageId:id,message:'Meta accepted the WhatsApp test message.'})}
+  catch(error){console.error('MaiSpa WhatsApp test failed',error);return json({error:String(error?.message||error).slice(0,300)},502)}
+ }
+ if(url.pathname==='/api/notifications/test/sms'&&req.method==='POST'){
+  const c=await requireUser(req,env,'settings');if(c.error)return c.error;
+  let b={};try{b=await req.json()}catch{return json({error:'Invalid JSON'},400)}
+  const phone=String(b.phone||'').trim();if(phone.replace(/\D/g,'').length<8)return json({error:'Enter the recipient phone in international format, e.g. +3579XXXXXXX'},400);
+  try{const id=await sendTwilioText(env,phone,'MaiSpa SMS connection test. Your SMS notification connection is working.');await audit(env.DB,c.user.id,'notification_test_sms',null,{recipient:phone});return json({ok:true,channel:'sms',messageId:id,message:'Twilio accepted the SMS test message.'})}
+  catch(error){console.error('MaiSpa SMS test failed',error);return json({error:String(error?.message||error).slice(0,300)},502)}
  }
  if(url.pathname==='/api/notifications/test/email'&&req.method==='POST'){
   const c=await requireUser(req,env,'settings');if(c.error)return c.error;
