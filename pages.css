@@ -84,3 +84,8 @@ html,body{background:#090909;color:#f4eee4}
 .booking-page .notification-consent label{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:10px!important;color:#e8ddca!important;font-weight:500!important}
 .booking-page .notification-consent input{width:auto!important;min-width:16px;margin:3px 0 0;accent-color:#d19a22}
 .booking-page .notification-consent small{color:#aaa08f;font-size:11px;line-height:1.5}
+
+
+/* Consistent full-width page canvas with page-specific content layouts */
+.inner-main{width:100%;max-width:none;margin:0;background:#090909}
+.page-hero,.page-content{width:100%}
