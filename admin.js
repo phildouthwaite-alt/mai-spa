@@ -1,7 +1,7 @@
 const DEFAULT_TREATMENTS=[{name:'Traditional Thai Massage',description:'Restore balance, release tension and improve flexibility.',price:45,duration:60},{name:'Thai Oil Massage',description:'A deeply relaxing massage using nourishing natural oils.',price:50,duration:60},{name:'Aromatherapy Massage',description:'Relieve stress and restore mind and body harmony.',price:55,duration:60},{name:'Foot Massage',description:'Soothe tired feet, improve circulation and promote overall wellbeing.',price:35,duration:45}];
 const DEFAULT_HOME={eyebrow:'THE ART OF',headline:'THAI WELLNESS',intro:'Traditional Thai massage.\nModern relaxation.\nAn experience designed around you.',storyTitle:'The MaiSpa Experience',storyText:'At MaiSpa, we bring the time-honoured traditions of Thai massage and wellness to a modern, tranquil setting. Our experienced Thai therapists combine authentic techniques with a personalised approach to help you relax, restore and feel your best.'};
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-const DEFAULT_HOURS=DAYS.map(d=>({day:d,open:'09:00',close:'20:00',closed:false}));
+const DEFAULT_HOURS=DAYS.map(d=>({day:d,open:'09:00',close:'19:00',closed:d==='Sunday'}));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('mai-admin-'+key))??fallback}catch{return fallback}};
 let treatments=read('treatments',DEFAULT_TREATMENTS),home=read('home',DEFAULT_HOME),contact=read('contact',{phone:'',whatsapp:'',address:'',email:'',instagram:'',facebook:'',tiktok:''}),hours=read('hours',DEFAULT_HOURS),editIndex=-1;
 const save=(key,value)=>localStorage.setItem('mai-admin-'+key,JSON.stringify(value));
