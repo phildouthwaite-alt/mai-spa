@@ -75,7 +75,7 @@ async function notifyBooking(env,booking,kind){
 }
 
 async function notificationStatus(env){
- return {email:{provider:'Microsoft 365',configured:!!(env.MS_TENANT_ID&&env.MS_CLIENT_ID&&env.MS_CLIENT_SECRET),mailbox:'bookings@maispa.eu'},whatsapp:{provider:'Meta WhatsApp Cloud API',configured:!!(env.META_WA_PHONE_NUMBER_ID&&env.META_WA_ACCESS_TOKEN)},sms:{provider:'Twilio SMS',configured:!!(env.TWILIO_ACCOUNT_SID&&env.TWILIO_AUTH_TOKEN&&env.TWILIO_FROM_NUMBER)}};
+ return {email:{provider:'Microsoft 365',configured:!!(env.MS_TENANT_ID&&env.MS_CLIENT_ID&&env.MS_CLIENT_SECRET),mailbox:'bookings@maispa.eu'},whatsapp:{provider:'Meta WhatsApp Cloud API',configured:!!(env.META_WA_PHONE_NUMBER_ID&&env.META_WA_ACCESS_TOKEN),templateReady:!!env.META_WA_BOOKING_TEMPLATE_NAME},sms:{provider:'Twilio SMS',configured:!!(env.TWILIO_ACCOUNT_SID&&env.TWILIO_AUTH_TOKEN&&env.TWILIO_FROM_NUMBER)}};
 }
 async function sendWhatsAppText(env,to,body){
  if(!env.META_WA_PHONE_NUMBER_ID||!env.META_WA_ACCESS_TOKEN)throw new Error('Meta WhatsApp Cloud API secrets are not configured');
