@@ -27,7 +27,7 @@ async function sendMaiSpaEmail(env,to,subject,html){
  const tokenResponse=await fetch('https://login.microsoftonline.com/'+encodeURIComponent(env.MS_TENANT_ID)+'/oauth2/v2.0/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:env.MS_CLIENT_ID,client_secret:env.MS_CLIENT_SECRET,scope:'https://graph.microsoft.com/.default',grant_type:'client_credentials'})});
  if(!tokenResponse.ok)throw new Error('Microsoft token request failed: '+tokenResponse.status);
  const tokenData=await tokenResponse.json();
- const recipients=[...new Set((Array.isArray(to)?to:[to]).map(x=>String(x||'').trim()).filter(x=>/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(x)))];
+ const recipients=[...new Set((Array.isArray(to)?to:[to]).map(x=>String(x||'').trim()).filter(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))];
  if(!recipients.length)return;
  const sendResponse=await fetch('https://graph.microsoft.com/v1.0/users/'+encodeURIComponent(mailbox)+'/sendMail',{method:'POST',headers:{authorization:'Bearer '+tokenData.access_token,'content-type':'application/json'},body:JSON.stringify({message:{subject,body:{contentType:'HTML',content:html},toRecipients:recipients.map(address=>({emailAddress:{address}}))},saveToSentItems:true})});
  if(!sendResponse.ok)throw new Error('Microsoft sendMail failed: '+sendResponse.status+' '+(await sendResponse.text()).slice(0,300));
@@ -62,11 +62,31 @@ async function notifyBooking(env,booking,kind){
  const details='<p><strong>Customer:</strong> '+name+'</p><p><strong>Treatment:</strong> '+treatment+'</p><p><strong>Date and time:</strong> '+mailSafe(date)+'</p><p><strong>Phone:</strong> '+phone+'</p><p><strong>Reference:</strong> '+reference+'</p>';
  const tasks=[];
  tasks.push(sendMaiSpaEmail(env,'bookings@maispa.eu',subject, '<h2>'+staffText+'</h2>'+details));
- if(email&&/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))tasks.push(sendMaiSpaEmail(env,email,kind==='requested'?'We received your MaiSpa booking request':subject,'<h2>Dear '+name+'</h2><p>'+customerText+'</p>'+details+'<p>MaiSpa</p>'));
+ if(email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))tasks.push(sendMaiSpaEmail(env,email,kind==='requested'?'We received your MaiSpa booking request':subject,'<h2>Dear '+name+'</h2><p>'+customerText+'</p>'+details+'<p>MaiSpa</p>'));
  const results=await Promise.allSettled(tasks);
  for(const result of results)if(result.status==='rejected')console.error('MaiSpa email notification failed',result.reason);
 }
+
+async function notificationStatus(env){
+ return {email:{provider:'Microsoft 365',configured:!!(env.MS_TENANT_ID&&env.MS_CLIENT_ID&&env.MS_CLIENT_SECRET),mailbox:'bookings@maispa.eu'},whatsapp:{provider:'Meta WhatsApp Cloud API',configured:!!(env.META_WA_PHONE_NUMBER_ID&&env.META_WA_ACCESS_TOKEN)},sms:{provider:'Twilio SMS',configured:!!(env.TWILIO_ACCOUNT_SID&&env.TWILIO_AUTH_TOKEN&&env.TWILIO_FROM_NUMBER)}};
+}
 async function api(req,env,url){
+ if(url.pathname==='/api/notifications/status'&&req.method==='GET'){
+  const c=await requireUser(req,env,'settings');if(c.error)return c.error;
+  return json({channels:await notificationStatus(env)});
+ }
+ if(url.pathname==='/api/notifications/test/email'&&req.method==='POST'){
+  const c=await requireUser(req,env,'settings');if(c.error)return c.error;
+  let b={};try{b=await req.json()}catch{return json({error:'Invalid JSON'},400)}
+  const recipient=String(b.email||'bookings@maispa.eu').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient))return json({error:'Enter a valid test email address'},400);
+  try{
+   await sendMaiSpaEmail(env,recipient,'MaiSpa email system test','<h2>MaiSpa email test successful</h2><p>This test confirms that the Microsoft 365 email connection can send from bookings@maispa.eu.</p><p>No customer booking has been created.</p>');
+   await audit(env.DB,c.user.id,'notification_test_email',null,{recipient});
+   return json({ok:true,channel:'email',recipient,message:'Microsoft 365 accepted the test email.'});
+  }catch(error){console.error('MaiSpa test email failed',error);return json({error:String(error?.message||error).slice(0,240)},502)}
+ }
+
  if(url.pathname==='/api/auth/bootstrap'&&req.method==='POST'){try{if(!env.BOOTSTRAP_SECRET)return json({error:'BOOTSTRAP_SECRET not configured on this Worker deployment'},503);const supplied=(req.headers.get('X-Bootstrap-Secret')||'').trim();const configured=String(env.BOOTSTRAP_SECRET||'').trim();if(!configured)return json({error:'Bootstrap secret is missing from this Worker environment. Check the Production secret binding and deploy.'},503);if(!supplied||supplied!==configured)return json({error:'Bootstrap secret mismatch. Confirm the exact current Production secret.'},403);const count=await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();if(Number(count?.n||0)>0)return json({error:'Bootstrap already completed. Try signing in at /login.html.'},409);let body;try{body=await req.json()}catch{return json({error:'Invalid JSON request body'},400)}if(body.role!=='owner')body.role='owner';body.forcePasswordChange=false;const user=await createUser(env.DB,body);try{await audit(env.DB,user.id,'bootstrap_owner_created',user.id)}catch(auditError){console.error('Bootstrap audit write failed',auditError)}return json({user},201)}catch(error){console.error('Bootstrap failed',error);return json({error:'Bootstrap failed inside Worker: '+String(error?.message||error).slice(0,240)},500)}}
  if(url.pathname==='/api/auth/login'&&req.method==='POST'){if(!sameOrigin(req))return json({error:'Invalid origin'},403);const body=await req.json();const uname=(body.username||'').trim().toLowerCase();const ip=req.headers.get('CF-Connecting-IP')||'unknown';const now=Math.floor(Date.now()/1000);await env.DB.prepare('DELETE FROM login_attempts WHERE attempted_at<?').bind(now-900).run();const attempts=await env.DB.prepare('SELECT COUNT(*) AS n FROM login_attempts WHERE username=? OR ip=?').bind(uname,ip).first();if(attempts.n>=10)return json({error:'Too many login attempts. Try again later.'},429);await env.DB.prepare('INSERT INTO login_attempts(username,ip,attempted_at) VALUES(?,?,?)').bind(uname,ip,now).run();const u=await env.DB.prepare('SELECT * FROM users WHERE username=?').bind(uname).first();if(!u||!u.active||await hashPassword(body.password||'',u.salt)!==u.password_hash)return json({error:'Invalid username or password'},401);await env.DB.prepare('DELETE FROM login_attempts WHERE username=?').bind(uname).run();const token=randomToken(),csrf=randomToken(),th=await digest(token),expiry=new Date(Date.now()+SESSION_HOURS*3600000).toISOString();await env.DB.prepare('INSERT INTO sessions(token_hash,user_id,csrf_token,expires_at) VALUES(?,?,?,?)').bind(th,u.id,csrf,expiry).run();await env.DB.prepare('UPDATE users SET last_login=CURRENT_TIMESTAMP WHERE id=?').bind(u.id).run();await audit(env.DB,u.id,'login',null);return json({user:{id:u.id,username:u.username,role:u.role,permissions:JSON.parse(u.permissions_json),forcePasswordChange:!!u.force_password_change},csrf},200,{'Set-Cookie':cookie('mai_session',token,{maxAge:SESSION_HOURS*3600})});}
  if(url.pathname==='/api/auth/logout'&&req.method==='POST'){const check=await requireUser(req,env,null);if(check.error)return check.error;const token=getCookie(req,'mai_session');await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await digest(token)).run();await audit(env.DB,check.user.id,'logout',null);return json({ok:true},200,{'Set-Cookie':cookie('mai_session','',{maxAge:0})});}
@@ -206,11 +226,11 @@ async function api(req,env,url){
   if(limit)await env.DB.prepare('UPDATE public_booking_limits SET request_count=request_count+1 WHERE ip_hash=?').bind(ipHash).run();
   else await env.DB.prepare('INSERT INTO public_booking_limits(ip_hash,request_count,window_start) VALUES(?,1,?)').bind(ipHash,now).run();
   const name=String(b.name||'').trim().slice(0,100),phone=String(b.phone||'').trim().slice(0,40),email=String(b.email||'').trim().slice(0,160),notes=String(b.notes||'').trim().slice(0,1000),treatmentId=String(b.treatment_id||'');
-  if(name.length<2||phone.replace(/\\D/g,'').length<6||!treatmentId||!b.start_at)return json({error:'Please provide your name, a valid phone number, treatment and requested date/time.'},400);
+  if(name.length<2||phone.replace(/\D/g,'').length<6||!treatmentId||!b.start_at)return json({error:'Please provide your name, a valid phone number, treatment and requested date/time.'},400);
   const start=new Date(String(b.start_at));if(!Number.isFinite(start.getTime())||start.getTime()<Date.now()+30*60000||start.getTime()>Date.now()+90*86400000)return json({error:'Please choose a time at least 30 minutes from now and within the next 90 days.'},400);
   const treatment=await env.DB.prepare('SELECT id,name,price,duration FROM treatments WHERE id=? AND active=1').bind(treatmentId).first();
   if(!treatment)return json({error:'That treatment is no longer available. Please refresh and choose another.'},400);
-  const normalizedPhone=phone.replace(/[\\s().-]/g,'');
+  const normalizedPhone=phone.replace(/[\s().-]/g,'');
   let customer=await env.DB.prepare('SELECT id FROM customers WHERE phone=?').bind(normalizedPhone).first();
   if(!customer){const customerId=uuid();await env.DB.prepare('INSERT OR IGNORE INTO customers(id,name,phone,email,notes) VALUES(?,?,?,?,?)').bind(customerId,name,normalizedPhone,email,'').run();customer=await env.DB.prepare('SELECT id FROM customers WHERE phone=?').bind(normalizedPhone).first()}
   const id=uuid(),localStart=start.toISOString(),duration=Math.max(1,Number(treatment.duration||0)),holdExpires=new Date(Date.now()+30*60000).toISOString();
