@@ -42,7 +42,7 @@ Do not apply these migrations to a different database from the Worker `DB` bindi
 
 ## Cloudflare deployment checklist
 1. Confirm the D1 database `mai-spa-db` exists and that its ID matches `wrangler.toml`.
-2. Apply migrations 0001–0010 in numerical order using the Cloudflare D1 Console before deploying the matching Worker code.
+2. Check which migrations are already recorded as applied in the Cloudflare D1 Console, then run only the unapplied migrations in numerical order. Migration 0010 must be applied before enabling saved SMS/WhatsApp preferences.
 3. Confirm Worker bindings: `DB` points to `mai-spa-db`; `ASSETS` points to the static asset directory. Confirm `worker/index.js` is the Worker entry point and backend/config/migration files are excluded from public assets.
 4. Confirm the Worker secret `BOOTSTRAP_SECRET` is configured. Do not put this secret in GitHub or public messages.
 5. Deploy the Worker and confirm `maispa.eu` and `www.maispa.eu` are routed to it.
