@@ -78,3 +78,9 @@ html,body{background:#090909;color:#f4eee4}
 .page-content .contact-details a:hover{color:#f6c75c}
 @media(max-width:900px){.inner-main{padding-top:74px}.page-hero{min-height:190px;padding:68px 5% 28px}.page-content{padding:30px 5% 52px}}
 @media(max-width:600px){.page-hero{min-height:170px;padding:62px 5% 24px}.page-content{padding:26px 4% 44px}.page-content.split{gap:24px}.page-image{min-height:230px}.gallery-page-grid{gap:10px}.gallery-page-grid img{height:170px}.gallery-page-grid figcaption{font-size:16px;padding:9px}.booking-page #public-booking-form{padding:16px}.price-list>div,.price-list .price-item{padding:15px 12px}}
+
+/* Explicit, optional transactional messaging preferences */
+.booking-page .notification-consent{grid-column:1/-1;display:grid;gap:10px;padding:14px 16px;background:#0d0d0c;border:1px solid rgba(231,173,50,.28)}
+.booking-page .notification-consent label{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:10px!important;color:#e8ddca!important;font-weight:500!important}
+.booking-page .notification-consent input{width:auto!important;min-width:16px;margin:3px 0 0;accent-color:#d19a22}
+.booking-page .notification-consent small{color:#aaa08f;font-size:11px;line-height:1.5}
