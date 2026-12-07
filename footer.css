@@ -1,0 +1,25 @@
+.mai-global-footer{display:block!important;position:relative;width:100%;margin:0!important;padding:26px 2.7% 0!important;background:#050505!important;color:#f5f2ee!important;border:0!important;box-shadow:none!important;font-family:'DM Sans',Arial,sans-serif!important}
+.mai-footer-main{min-height:190px;display:grid;grid-template-columns:1.35fr .82fr 1.08fr 1.38fr;align-items:center;gap:26px;max-width:1900px;margin:0 auto}
+.mai-footer-brand{display:flex;align-items:center;justify-content:center;min-width:0;padding:4px 20px 4px 0}
+.mai-footer-brand img{display:block;width:100%;max-width:510px;height:auto;max-height:150px;object-fit:contain;object-position:center}
+.mai-footer-social,.mai-footer-address,.mai-footer-group{min-height:130px;display:flex;align-items:center;justify-content:center;border-left:2px solid #bd8c28;padding:8px 24px;text-decoration:none;color:#f5f2ee}
+.mai-footer-social{flex-direction:column;gap:18px}
+.mai-footer-social h2{margin:0;color:#efb936;font:700 clamp(17px,1.8vw,30px)/1.1 'DM Sans',Arial,sans-serif;letter-spacing:.02em}
+.mai-social-icons{display:flex;align-items:center;justify-content:center;gap:18px;color:white;font-weight:700;font-size:38px;line-height:1}
+.mai-social-circle{width:37px;height:37px;display:grid;place-items:center;border-radius:50%;background:#f5f5f5;color:#090909;font-family:Arial,sans-serif;font-size:32px}
+.mai-social-instagram{font-size:45px;font-weight:400}
+.mai-social-tiktok{font-size:46px}
+.mai-social-deezer{font-size:33px;letter-spacing:-5px}.mai-social-deezer span{color:#bbb}
+.mai-footer-address{justify-content:flex-start;gap:22px;font-size:clamp(14px,1.35vw,22px);line-height:1.55}
+.mai-map-pin{position:relative;flex:0 0 34px;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#f6f5f2;color:#111;font-size:0}
+.mai-map-pin:after{content:"";position:absolute;width:11px;height:11px;left:11px;top:11px;border-radius:50%;background:#111}
+.mai-footer-group{flex-direction:column;align-items:flex-start;gap:8px;padding-left:34px}
+.mai-group-caption{font-size:clamp(13px,1.45vw,22px);font-weight:600;white-space:nowrap}
+.mai-group-wordmark{display:flex;align-items:center;gap:10px;font-size:clamp(33px,3.8vw,62px);font-weight:700;letter-spacing:-.07em;white-space:nowrap}
+.mai-group-wordmark b{color:#efb53c}.mai-group-emblem{display:grid;place-items:center;width:78px;height:78px;border:3px solid #d5a333;border-radius:50%;font-family:Georgia,serif;font-size:58px;font-style:italic;line-height:1;color:#e8b13d;text-shadow:2px 2px 3px #888}
+.mai-footer-wood{height:42px;margin:18px -2.85% 0;background:repeating-linear-gradient(2deg,rgba(35,12,4,.24) 0 2px,transparent 2px 7px),linear-gradient(180deg,#7c3c17,#48200e 45%,#6a3214);box-shadow:inset 0 5px 10px #1a0905}
+.mai-footer-bottom{display:flex;justify-content:space-between;gap:20px;max-width:1900px;margin:0 auto;padding:10px 0 12px;color:#c9c3ba;font-size:12px}
+.mai-footer-bottom a{color:#efb936;text-decoration:none}
+@media(max-width:900px){.mai-footer-main{grid-template-columns:1fr 1fr;gap:12px}.mai-footer-brand{min-height:110px}.mai-footer-social,.mai-footer-address,.mai-footer-group{min-height:115px;padding:12px;border-left:1px solid #bd8c28}.mai-footer-group{align-items:center}.mai-group-wordmark{font-size:35px}.mai-group-emblem{width:52px;height:52px;font-size:38px}.mai-footer-wood{margin-top:12px}}
+@media(max-width:560px){.mai-global-footer{padding:18px 14px 0!important}.mai-footer-main{grid-template-columns:1fr;gap:0}.mai-footer-brand{padding:6px 12px 18px}.mai-footer-brand img{max-width:360px;max-height:112px}.mai-footer-social,.mai-footer-address,.mai-footer-group{min-height:100px;border-left:0;border-top:1px solid rgba(189,140,40,.7);padding:16px 8px}.mai-footer-address{justify-content:center;font-size:16px}.mai-footer-group{align-items:center}.mai-footer-bottom{font-size:11px}.mai-footer-wood{margin-left:-14px;margin-right:-14px}}
+/* Keep the footer's supplied artwork and content visible on every page. */
