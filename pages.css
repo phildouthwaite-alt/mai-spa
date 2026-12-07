@@ -76,3 +76,75 @@ footer small{color:#928879!important;font-size:10px!important}
 @media(max-width:1250px) and (min-width:901px){.site-header{padding:0 3%!important;gap:20px!important}.site-header .brand{flex-basis:320px!important;width:320px!important}.site-header .main-nav{gap:14px!important}.site-header .main-nav a{font-size:clamp(13px,1.15vw,16px)!important}}
 @media(max-width:900px){.site-header{height:90px!important;min-height:90px!important;padding:0 5%!important}.site-header .brand{flex:0 1 330px!important;width:330px!important;height:84px!important}.site-header .brand img{height:80px!important}.site-header .menu-toggle{display:block!important;color:var(--mai-gold)!important;background:transparent!important;border:0!important;font-size:32px!important;cursor:pointer!important}.site-header .main-nav{display:none!important;position:absolute!important;top:90px!important;left:0!important;right:0!important;z-index:120!important;margin:0!important;padding:22px 6%!important;background:#080808!important;border-top:1px solid #9d7425!important;flex-direction:column!important;align-items:stretch!important;gap:17px!important}.site-header .main-nav.open{display:flex!important}.site-header .main-nav a{font-size:16px!important;min-height:35px!important}.site-header .main-nav a.active:after{display:none!important}.page-hero{min-height:280px!important;padding:58px 5% 34px!important}.page-content,.page-content.split{padding:34px 5% 52px!important}.page-content.split{grid-template-columns:1fr!important}.page-image{min-height:290px!important}.treatment-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.gallery-page-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:600px){.site-header{height:76px!important;min-height:76px!important;padding:0 4%!important}.site-header .brand{flex-basis:255px!important;width:255px!important;height:70px!important}.site-header .brand img{height:68px!important}.site-header .main-nav{top:76px!important}.site-header .menu-toggle{font-size:28px!important}.page-hero{min-height:230px!important;padding:48px 5% 28px!important}.page-hero h1{font-size:clamp(40px,11vw,56px)!important}.page-content,.page-content.split{padding:28px 4% 44px!important}.page-image{min-height:230px!important}.story-actions,.map-actions{flex-direction:column!important;align-items:stretch!important}.story-actions .button,.map-actions .button{width:100%!important}.treatment-grid,.gallery-page-grid{grid-template-columns:1fr 1fr!important;gap:10px!important}.gallery-page-grid img{height:170px!important}.price-list>div,.price-list .price-item{padding:15px 12px!important}.booking-page #public-booking-form{grid-template-columns:1fr!important;padding:16px!important}.booking-page #public-booking-form .wide,.booking-page #public-booking-form button,.booking-page #public-booking-form #public-booking-status{grid-column:1!important}.location-map iframe{height:290px!important}}
+
+
+/* Shared homepage-matched header and footer for all interior pages */
+.site-header{
+  position:relative!important;top:auto!important;left:auto!important;right:auto!important;
+  width:100%!important;height:116px!important;min-height:116px!important;
+  padding:4px 4%!important;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:28px!important;
+  background:#080808!important;border:0!important;border-bottom:1px solid rgba(231,173,50,.45)!important;
+  box-shadow:none!important;z-index:100!important
+}
+.site-header .brand{
+  display:flex!important;flex:0 1 430px!important;width:430px!important;max-width:30vw!important;
+  height:104px!important;min-width:0!important;align-items:center!important;justify-content:flex-start!important;
+  margin:0!important;padding:0!important;overflow:hidden!important
+}
+.site-header .brand img{
+  display:block!important;width:100%!important;max-width:430px!important;height:100px!important;
+  max-height:100px!important;object-fit:contain!important;object-position:left center!important;
+  mix-blend-mode:normal!important;pointer-events:none
+}
+.site-header .menu-toggle{display:none!important}
+.site-header .main-nav{
+  display:flex!important;flex:1 1 auto!important;align-items:center!important;justify-content:space-between!important;
+  gap:clamp(12px,2.1vw,34px)!important;margin:0!important;padding:0!important;
+  background:transparent!important;border:0!important
+}
+.site-header .main-nav a{
+  position:relative!important;display:inline-flex!important;align-items:center!important;min-height:54px!important;
+  padding:0 0 3px!important;color:#f8f5ef!important;font-family:var(--mai-sans)!important;
+  font-size:clamp(14px,1.35vw,22px)!important;font-weight:700!important;letter-spacing:-.025em!important;
+  line-height:1.15!important;text-transform:uppercase!important;text-decoration:none!important;white-space:nowrap!important;
+  background:transparent!important;border:0!important
+}
+.site-header .main-nav a:hover,.site-header .main-nav a.active{color:#f6c75c!important}
+.site-header .main-nav a.active:after{
+  content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:-5px!important;
+  height:4px!important;background:#e7ad32!important
+}
+.site-header .main-nav .nav-book{display:none!important}
+footer{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:6px!important;width:100%!important;min-height:150px!important;margin:0!important;
+  padding:18px 4% 16px!important;background:#080808!important;color:#e9dfcf!important;
+  border-top:1px solid #d2a13b!important;text-align:center!important
+}
+footer img{
+  display:block!important;width:300px!important;max-width:min(70vw,300px)!important;height:78px!important;
+  margin:0 auto 2px!important;object-fit:contain!important;mix-blend-mode:normal!important
+}
+footer p{margin:2px 0 5px!important;color:#f4eee5!important;font-size:11px!important;letter-spacing:.15em!important;text-transform:uppercase!important}
+footer small{color:#928879!important;font-size:10px!important}
+footer .admin-link{display:block!important;margin-top:3px!important;color:#a89c87!important;font-size:10px!important}
+@media(max-width:900px){
+ .site-header{height:92px!important;min-height:92px!important;padding:0 5%!important;gap:14px!important}
+ .site-header .brand{flex:0 1 330px!important;width:330px!important;max-width:75vw!important;height:84px!important}
+ .site-header .brand img{height:80px!important}
+ .site-header .menu-toggle{display:block!important;color:#f6c75c!important;background:transparent!important;border:0!important;font-size:32px!important;cursor:pointer!important}
+ .site-header .main-nav{display:none!important;position:absolute!important;top:92px!important;left:0!important;right:0!important;z-index:120!important;margin:0!important;padding:22px 6%!important;background:#080808!important;border-top:1px solid #9d7425!important;flex-direction:column!important;align-items:stretch!important;gap:17px!important}
+ .site-header .main-nav.open{display:flex!important}
+ .site-header .main-nav a{font-size:16px!important;min-height:35px!important}
+ .site-header .main-nav a.active:after{display:none!important}
+}
+@media(max-width:600px){
+ .site-header{height:78px!important;min-height:78px!important;padding:0 4%!important}
+ .site-header .brand{flex-basis:260px!important;width:260px!important;max-width:76vw!important;height:70px!important}
+ .site-header .brand img{height:68px!important}
+ .site-header .main-nav{top:78px!important}
+ .site-header .menu-toggle{font-size:28px!important}
+ footer{min-height:132px!important;padding:16px 4%!important}
+ footer img{height:64px!important;width:245px!important}
+}
