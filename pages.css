@@ -148,3 +148,22 @@ footer .admin-link{display:block!important;margin-top:3px!important;color:#a89c8
  footer{min-height:132px!important;padding:16px 4%!important}
  footer img{height:64px!important;width:245px!important}
 }
+
+
+/* Logo correction: use the existing horizontal MaiSpa logo artwork, not the placeholder SVG */
+.site-header .brand{flex:0 1 500px!important;width:500px!important;max-width:34vw!important;height:110px!important}
+.site-header .brand img{width:100%!important;max-width:500px!important;height:104px!important;max-height:104px!important;object-fit:fill!important;object-position:left center!important;background:transparent!important}
+footer img{width:300px!important;height:88px!important;object-fit:fill!important}
+@media(max-width:1250px) and (min-width:901px){
+ .site-header .brand{flex-basis:390px!important;width:390px!important;max-width:31vw!important}
+ .site-header .brand img{height:94px!important;max-height:94px!important}
+ .site-header .main-nav{gap:clamp(10px,1.4vw,20px)!important}
+}
+@media(max-width:900px){
+ .site-header .brand{flex-basis:330px!important;width:330px!important;max-width:75vw!important;height:84px!important}
+ .site-header .brand img{height:80px!important;max-height:80px!important;object-fit:contain!important}
+}
+@media(max-width:600px){
+ .site-header .brand{flex-basis:260px!important;width:260px!important;max-width:76vw!important;height:70px!important}
+ .site-header .brand img{height:68px!important;max-height:68px!important}
+}
