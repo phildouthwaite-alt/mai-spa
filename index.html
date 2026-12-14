@@ -4,57 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080706">
-<meta name="description" content="MaiSpa — Thai Massage & Therapy in Kato Paphos, Cyprus.">
-<title>MaiSpa | Thai Massage &amp; Therapy</title>
+<meta name="description" content="MaiSpa Thai Massage & Therapy in Kato Paphos, Cyprus. Coming soon.">
+<title>MaiSpa | Coming Soon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+:root{color-scheme:dark;--gold:#e8b43c;--gold-soft:#c9952d;--ink:#080706}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:#080706;width:100%;min-height:100%}
-body{overflow-x:hidden}
-.approved-design{display:block;width:100%;height:auto;margin:0 auto}
-.homepage-artwork{position:relative;width:100%;max-width:none;margin:0 auto;line-height:0}
-.homepage-hotspot{position:absolute;display:block;z-index:2;line-height:normal;background:transparent;border:0;border-radius:3px;text-decoration:none;color:transparent;font-size:0;overflow:hidden}
-.homepage-hotspot:focus-visible{outline:none;background:transparent;box-shadow:none}
-/* Transparent hit areas sit over the buttons and navigation in the approved artwork.
-   The artwork itself is untouched; percentage positioning keeps every link responsive. */
-.hot-logo{left:4.2%;top:.8%;width:26%;height:8.7%;z-index:3}
-.hot-home{left:35.5%;top:.35%;width:7.3%;height:2.5%}
-.hot-story{left:43.1%;top:.35%;width:8.1%;height:2.5%}
-.hot-treatments{left:51.4%;top:.35%;width:8.8%;height:2.5%}
-.hot-vouchers{left:60.3%;top:.35%;width:10.4%;height:2.5%}
-.hot-gallery{left:70.8%;top:.35%;width:7.3%;height:2.5%}
-.hot-contact{left:78.2%;top:.35%;width:8.3%;height:2.5%}
-.hot-book-nav{left:86.7%;top:.35%;width:12.4%;height:2.5%}
-.hot-book-hero{left:5.8%;top:27.2%;width:32.5%;height:2.9%}
-.hot-whatsapp-hero{left:5.8%;top:30.0%;width:32.5%;height:2.8%}
-.hot-view-treatments{left:6.0%;top:52.2%;width:24.0%;height:2.8%}
-.hot-voucher-request{left:6.0%;top:72.8%;width:27.0%;height:2.8%}
-.hot-story-read{left:57.0%;top:73.0%;width:20.0%;height:2.7%}
-.hot-book-footer{left:57.0%;top:86.0%;width:23.0%;height:2.8%}
-.hot-contact-footer{left:31.0%;top:94.0%;width:20.0%;height:4.5%}
-/* Invisible hotspots remain visually transparent on hover and focus. */
-.homepage-hotspot:hover,.homepage-hotspot:active{background:transparent;outline:none;box-shadow:none}
+html,body{margin:0;min-height:100%;background:var(--ink)}
+body{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:32px 20px;color:#f7f4ee;font-family:'DM Sans',Arial,sans-serif;background:radial-gradient(ellipse at 50% 38%,rgba(103,69,22,.18),transparent 48%),linear-gradient(145deg,#11100e 0%,#050505 58%,#17110a 100%)}
+.holding{width:min(100%,900px);text-align:center;padding:clamp(28px,6vw,68px) clamp(18px,5vw,56px);border:1px solid rgba(218,170,65,.38);background:rgba(0,0,0,.48);box-shadow:0 24px 80px rgba(0,0,0,.45);position:relative}
+.holding:before,.holding:after{content:"";position:absolute;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.holding:before{top:14px}.holding:after{bottom:14px}
+.logo{display:block;width:min(100%,510px);height:auto;max-height:210px;object-fit:contain;margin:0 auto clamp(28px,5vw,46px)}
+.eyebrow{margin:0 0 14px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase}
+h1{margin:0;color:#f7f2e8;font-family:'Playfair Display',Georgia,serif;font-size:clamp(42px,8vw,76px);font-weight:500;line-height:1.08;letter-spacing:.015em}
+.rule{width:90px;height:2px;margin:26px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.message{margin:0;color:#d6d0c5;font-size:clamp(15px,2.1vw,19px);line-height:1.7}
+.contact{display:flex;justify-content:center;flex-wrap:wrap;gap:14px 34px;margin:34px 0 0}
+.contact a{display:inline-flex;align-items:center;gap:10px;color:#f5f0e5;text-decoration:none;font-size:clamp(15px,2vw,18px);padding:10px 4px;border-bottom:1px solid rgba(232,180,60,.55);transition:color .2s,border-color .2s}
+.contact a:hover{color:var(--gold);border-color:var(--gold)}
+.contact svg{width:19px;height:19px;stroke:var(--gold);fill:none;stroke-width:1.7;flex:none}
+.location{margin:30px 0 0;color:#9f988d;font-size:13px;letter-spacing:.04em}
+@media(max-width:520px){body{padding:16px 12px}.holding{padding:34px 18px}.logo{max-width:360px}.contact{flex-direction:column;align-items:center;gap:10px;margin-top:24px}.location{line-height:1.6}}
 </style>
 </head>
 <body>
-<main class="homepage-artwork" aria-label="MaiSpa homepage">
-<img class="approved-design" src="approved-homepage.png.png" alt="MaiSpa Thai Massage and Therapy — approved homepage design">
-<a class="homepage-hotspot hot-logo" href="index.html" aria-label="MaiSpa home" title="Home"></a>
-<nav aria-label="Homepage navigation">
-<a class="homepage-hotspot hot-home" href="index.html" aria-label="Home">Home</a>
-<a class="homepage-hotspot hot-story" href="story.html" aria-label="Our Story">Our Story</a>
-<a class="homepage-hotspot hot-treatments" href="treatments.html" aria-label="Treatments">Treatments</a>
-<a class="homepage-hotspot hot-vouchers" href="vouchers.html" aria-label="Gift Vouchers">Gift Vouchers</a>
-<a class="homepage-hotspot hot-gallery" href="gallery.html" aria-label="Gallery">Gallery</a>
-<a class="homepage-hotspot hot-contact" href="contact.html" aria-label="Contact">Contact</a>
-<a class="homepage-hotspot hot-book-nav" href="booking.html" aria-label="Book Now">Book Now</a>
-</nav>
-<a class="homepage-hotspot hot-book-hero" href="booking.html" aria-label="Book your experience">Book your experience</a>
-<a class="homepage-hotspot hot-whatsapp-hero" href="https://wa.me/35795551050" target="_blank" rel="noopener noreferrer" aria-label="Contact MaiSpa on WhatsApp">WhatsApp us</a>
-<a class="homepage-hotspot hot-view-treatments" href="treatments.html" aria-label="View treatments" title="View treatments">View treatments</a>
-<a class="homepage-hotspot hot-voucher-request" href="vouchers.html" aria-label="Purchase or request gift vouchers">Purchase gift vouchers</a>
-<a class="homepage-hotspot hot-story-read" href="story.html" aria-label="Read our story">Read our story</a>
-<a class="homepage-hotspot hot-book-footer" href="booking.html" aria-label="Book your experience">Book your experience</a>
-<a class="homepage-hotspot hot-contact-footer" href="contact.html" aria-label="Contact and find MaiSpa">Contact MaiSpa</a>
+<main class="holding" aria-labelledby="coming-soon">
+<img class="logo" src="mai-logo.jpg" alt="MaiSpa Thai Massage & Therapy">
+<p class="eyebrow">Thai Massage &amp; Therapy · Kato Paphos</p>
+<h1 id="coming-soon">Coming Soon</h1>
+<div class="rule" aria-hidden="true"></div>
+<p class="message">We’re preparing something special.<br>Our new website will be with you soon.</p>
+<div class="contact" aria-label="Contact MaiSpa">
+<a href="mailto:bookings@maispa.eu" aria-label="Email bookings@maispa.eu">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+bookings@maispa.eu
+</a>
+<a href="tel:+35795551050" aria-label="Call plus 357 9555 1050">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l2 5-2 2a15 15 0 0 0 4 4l2-2 5 2v3c0 1.1-.9 2-2 2C10 19 5 14 5 5c0-1.1.9-2 2-2Z"/></svg>
++357 9555 1050
+</a>
+</div>
+<p class="location">Shop 6, Papados Court · 109 Apostolou Pavlou Street · Kato Paphos</p>
 </main>
 </body>
 </html>
