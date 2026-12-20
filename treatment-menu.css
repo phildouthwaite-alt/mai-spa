@@ -31,3 +31,19 @@
  .menu-price{font-size:30px}
  .menu-booking{align-items:flex-start;flex-direction:column}
 }
+
+/* Treatments page only: collapsed duration/price menu, using the same gold theme. */
+#public-treatments-list .menu-dropdown{width:100%;max-width:390px;justify-self:end;min-width:0;border:1px solid #c79b48;border-radius:5px;background:#151410;color:#f4d99e}
+#public-treatments-list .menu-dropdown-toggle{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:13px 18px;cursor:pointer;font-size:14px;font-weight:700;color:#ffca65;line-height:1.3;border-radius:4px}
+#public-treatments-list .menu-dropdown-toggle::-webkit-details-marker{display:none}
+#public-treatments-list .menu-dropdown-toggle::marker{content:""}
+#public-treatments-list .menu-dropdown-toggle::after{content:"";width:9px;height:9px;flex:0 0 9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 3px 5px 0}
+#public-treatments-list .menu-dropdown[open] .menu-dropdown-toggle::after{transform:rotate(225deg);margin:5px 3px 0 0}
+#public-treatments-list .menu-dropdown-toggle:hover{background:#332819}
+#public-treatments-list .menu-dropdown-toggle:focus-visible{outline:2px solid #ffca65;outline-offset:2px}
+#public-treatments-list .menu-dropdown .menu-options{display:none;grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px 4px}
+#public-treatments-list .menu-dropdown[open] .menu-options{display:grid}
+#public-treatments-list .menu-dropdown .menu-option{flex-direction:row;justify-content:space-between;align-items:center;border:0;border-top:1px solid #b98c4466;border-radius:0;padding:12px 2px;text-align:left}
+#public-treatments-list .menu-dropdown .menu-duration{font-size:13px}
+#public-treatments-list .menu-dropdown .menu-price{font-size:25px;margin:0}
+@media(max-width:700px){#public-treatments-list .menu-dropdown{max-width:none;justify-self:stretch}}

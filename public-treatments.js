@@ -38,7 +38,14 @@
     }
     return options;
   }
-  function renderCards(el, items) {
+  function dropdownFor(item) {
+    const dropdown = make('details','menu-dropdown');
+    const summary = make('summary','menu-dropdown-toggle','View durations & prices');
+    summary.setAttribute('aria-label','View durations and prices for '+item.name);
+    dropdown.append(summary,optionsFor(item));
+    return dropdown;
+  }
+  function renderCards(el, items, useDropdown = false) {
     el.replaceChildren();
     if (!items.length) { el.append(make('p','public-menu-status','No treatments are currently published. Please contact MaiSpa for details.')); return; }
     for (const item of items) {
@@ -47,7 +54,7 @@
       const details = make('div','menu-details');
       details.append(make('h3','',item.name));
       if (item.description) details.append(make('p','',item.description));
-      copy.append(details,optionsFor(item));
+      copy.append(details,useDropdown ? dropdownFor(item) : optionsFor(item));
       card.append(copy);
       el.append(card);
     }
@@ -74,7 +81,7 @@
       if (!response.ok) throw Error('Treatment menu unavailable ('+response.status+').');
       const data = await response.json();
       const items = group(Array.isArray(data.treatments) ? data.treatments : []);
-      if (cards) renderCards(cards,items);
+      if (cards) renderCards(cards,items,true);
       if (home) renderCards(home,items.slice(0,4));
       if (prices) renderPrices(prices,items);
     } catch (error) {
