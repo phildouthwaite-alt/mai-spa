@@ -5,7 +5,7 @@
     if (value !== undefined) element.textContent = String(value);
     return element;
   };
-  const order = ['relaxation massage','traditional thai massage','deep tissue / sports','hot stones','foot massage'];
+  const order = ['traditional thai massage','relaxation massage','deep tissue / sports','hot stones','foot massage'];
   const keyFor = value => String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
   const euro = value => new Intl.NumberFormat('en-IE', {style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2}).format(value);
   function group(rows) {
