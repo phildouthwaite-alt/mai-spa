@@ -64,3 +64,11 @@ footer.approved-footer{display:block!important;min-height:0!important;width:100%
   .gallery-page-grid img{height:240px!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+
+/* Use the approved storefront, not the previous alternate-branded render. */
+.page-gallery .page-hero:before,.page-contact .page-hero:before,.page-booking .page-hero:before{left:44%!important;background-image:url('/approved-homepage.png.png')!important;background-size:181.24% auto!important;background-position:right 15.5%!important}
+.page-contact .contact-image{aspect-ratio:565/607;background-image:url('/approved-homepage.png.png')!important;background-size:181.24% auto!important;background-position:right 7.86%!important}
+.approved-gallery-storefront{height:250px;width:100%;background:url('/approved-homepage.png.png') right 15.5%/181.24% auto no-repeat}
+@media(max-width:900px){.page-gallery .page-hero:before,.page-contact .page-hero:before,.page-booking .page-hero:before{background-size:auto 253.05%!important;background-position:right 7.86%!important}}
+@media(max-width:600px){.approved-gallery-storefront{height:170px}}
+@media(max-width:500px){.approved-gallery-storefront{height:240px}}
