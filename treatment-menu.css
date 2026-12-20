@@ -1,0 +1,33 @@
+/* Menu layout: the existing black/gold cards and cream section are retained. */
+#public-treatments-list.treatment-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:16px!important;margin:26px 0 34px!important;max-width:1320px}
+#public-treatments-list .menu-treatment{min-height:0!important}
+#public-treatments-list .menu-treatment::after{display:none!important;content:none!important}
+#public-treatments-list .menu-treatment .card-copy{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;align-items:center;gap:24px!important;min-height:0!important;padding:25px 30px!important}
+#public-treatments-list .menu-treatment h3{margin:0 0 10px!important;font-size:clamp(24px,2.3vw,34px)!important;line-height:1.15!important}
+#public-treatments-list .menu-treatment p{margin:0!important;font-size:clamp(14px,1.14vw,17px)!important;line-height:1.6!important}
+.menu-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;padding:0}
+.menu-option{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px;border-left:1px solid #b98c4466;text-align:center}
+.menu-duration{color:#e5d8bf;text-transform:uppercase;font-size:12px;font-weight:700;letter-spacing:.09em;white-space:nowrap}
+.menu-price{margin:2px 0 0;color:#ffd27a;font-family:var(--mai-serif,Georgia,serif);font-size:clamp(25px,2.7vw,40px);font-weight:500;line-height:1.15;white-space:nowrap}
+.menu-price-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:16px!important}
+.menu-price-row .menu-duration{color:#63533e}
+.menu-price-row .menu-price{color:#94620f}
+.menu-price-row .menu-price{font-size:clamp(21px,2vw,30px)}
+.menu-booking{max-width:1320px;padding:24px 0 0;border-top:1px solid #c69a43;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.menu-booking h2{font-size:clamp(25px,3vw,36px)!important;margin:0 0 8px!important}
+.menu-booking p{margin:5px 0!important}
+.menu-booking a:not(.button){white-space:nowrap}
+.menu-booking .menu-booking-links{display:flex;gap:6px 14px;flex-wrap:wrap}
+@media(max-width:1000px){
+ #public-treatments-list .menu-treatment .card-copy{padding:22px!important;gap:16px!important}
+ .menu-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .menu-option{border:1px solid #b98c4466;border-radius:3px}
+}
+@media(max-width:700px){
+ #public-treatments-list .menu-treatment .card-copy,.menu-price-row{grid-template-columns:minmax(0,1fr)!important}
+ #public-treatments-list .menu-treatment .card-copy{padding:22px!important}
+ .menu-options{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .menu-option{padding:12px 6px}
+ .menu-price{font-size:30px}
+ .menu-booking{align-items:flex-start;flex-direction:column}
+}

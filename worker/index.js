@@ -1,3 +1,4 @@
+import { applyApprovedMenu } from './approved-menu-20261220.js';
 const SESSION_HOURS=8;
 const BASE_PERMISSIONS={
  owner:{all:true},
@@ -110,6 +111,8 @@ async function customerNotificationPrefs(env,customerId){
  catch{return {sms_opt_in:0,whatsapp_opt_in:0}}
 }
 async function api(req,env,url){
+ // Apply the approved menu release before any treatment or booking API reads it.
+ if(/^\/api\/treatments(?:\/|$)/.test(url.pathname)||url.pathname==='/api/booking-availability'||url.pathname==='/api/booking-requests') await applyApprovedMenu(env.DB);
  if(url.pathname==='/api/notifications/status'&&req.method==='GET'){
   const c=await requireUser(req,env,'settings');if(c.error)return c.error;
   return json({channels:await notificationStatus(env)});
