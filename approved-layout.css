@@ -2,7 +2,7 @@
    approved-homepage.png.png (1024 × 1536), never substituted or redrawn.
    All navigation is real text and links; the selected item follows the page. */
 :root{--approved-black:#0b0b0b;--approved-gold:#ffbf40;--approved-cream:#fff0dd}
-.approved-header{position:relative;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:4.7%;width:100%;margin:0;padding:0 3% 0 4.1%;background:var(--approved-black);min-height:84px;isolation:isolate}
+.approved-header{position:sticky;top:0;z-index:300;display:flex;align-items:center;justify-content:space-between;gap:4.7%;width:100%;margin:0;padding:0 3% 0 4.1%;background:var(--approved-black);min-height:84px;isolation:isolate}
 .approved-logo,.approved-footer-panels>*,.approved-footer-wood{display:block;background-image:url('/approved-homepage.png.png');background-repeat:no-repeat;text-decoration:none}
 .approved-logo{flex:0 0 30%;width:30%;aspect-ratio:281/84;background-size:364.41281% auto;background-position:5.65276% 0.00000%;}
 .approved-nav{display:flex;flex:1;align-items:center;justify-content:space-between;gap:clamp(8px,2.1vw,30px)}
@@ -72,3 +72,13 @@ footer.approved-footer{display:block!important;min-height:0!important;width:100%
 @media(max-width:900px){.page-gallery .page-hero:before,.page-contact .page-hero:before,.page-booking .page-hero:before{background-size:auto 253.05%!important;background-position:right 7.86%!important}}
 @media(max-width:600px){.approved-gallery-storefront{height:170px}}
 @media(max-width:500px){.approved-gallery-storefront{height:240px}}
+
+/* Keep the approved navigation visible while scrolling. Clip horizontal
+   overflow without making body a separate scrolling ancestor (which
+   would prevent position:sticky from following the viewport). */
+html,body{overflow-x:clip;overflow-y:visible}
+html{scroll-padding-top:clamp(88px,8.3vw,220px)}
+@media(max-width:900px){
+  html{scroll-padding-top:92px}
+  .approved-nav{max-height:calc(100vh - 86px);max-height:calc(100dvh - 86px);overflow-y:auto;overscroll-behavior:contain;min-height:0}
+}
