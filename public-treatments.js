@@ -21,7 +21,7 @@
       // All real database variants remain available; only identical displayed
       // duration/price pairs are collapsed so repeated cards can't occur.
       if (!item.options.some(option => option.duration === duration && option.price === price)) {
-        item.options.push({duration,price});
+        item.options.push({id:String(row.id),duration,price});
       }
     }
     const rank = key => { const index = order.indexOf(key); return index < 0 ? order.length : index; };
@@ -38,11 +38,24 @@
     }
     return options;
   }
+  function bookingOptionsFor(item) {
+    const options = make('div','menu-options');
+    options.setAttribute('role','group');
+    options.setAttribute('aria-label','Choose a duration to book '+item.name);
+    for (const option of item.options) {
+      const link = make('a','menu-option menu-option-link');
+      link.href = 'booking.html?treatment_id='+encodeURIComponent(option.id);
+      link.setAttribute('aria-label','Book '+item.name+' - '+option.duration+' min - '+euro(option.price));
+      link.append(make('span','menu-duration',option.duration+' min'),make('span','menu-price',euro(option.price)));
+      options.append(link);
+    }
+    return options;
+  }
   function dropdownFor(item) {
     const dropdown = make('details','menu-dropdown');
     const summary = make('summary','menu-dropdown-toggle','View durations & prices');
     summary.setAttribute('aria-label','View durations and prices for '+item.name);
-    dropdown.append(summary,optionsFor(item));
+    dropdown.append(summary,bookingOptionsFor(item));
     return dropdown;
   }
   function renderCards(el, items, useDropdown = false) {

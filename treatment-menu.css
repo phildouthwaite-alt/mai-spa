@@ -47,3 +47,10 @@
 #public-treatments-list .menu-dropdown .menu-duration{font-size:13px}
 #public-treatments-list .menu-dropdown .menu-price{font-size:25px;margin:0}
 @media(max-width:700px){#public-treatments-list .menu-dropdown{max-width:none;justify-self:stretch}}
+
+/* Each duration/price row is a direct booking link. */
+#public-treatments-list .menu-dropdown .menu-option-link{min-height:48px;gap:12px;padding:12px 8px;text-decoration:none;color:inherit;cursor:pointer}
+#public-treatments-list .menu-dropdown .menu-option-link .menu-price{margin-left:auto}
+#public-treatments-list .menu-dropdown .menu-option-link::after{content:"›";color:#ffca65;font-size:22px;line-height:1;flex-shrink:0}
+#public-treatments-list .menu-dropdown .menu-option-link:hover{background:#332819}
+#public-treatments-list .menu-dropdown .menu-option-link:focus-visible{outline:2px solid #ffca65;outline-offset:-2px;background:#332819}
