@@ -1,0 +1,66 @@
+/* MaiSpa approved shared layout. The visual identity is cropped directly from
+   approved-homepage.png.png (1024 × 1536), never substituted or redrawn.
+   All navigation is real text and links; the selected item follows the page. */
+:root{--approved-black:#0b0b0b;--approved-gold:#ffbf40;--approved-cream:#fff0dd}
+.approved-header{position:relative;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:4.7%;width:100%;margin:0;padding:0 3% 0 4.1%;background:var(--approved-black);min-height:84px;isolation:isolate}
+.approved-logo,.approved-footer-panels>*,.approved-footer-wood{display:block;background-image:url('/approved-homepage.png.png');background-repeat:no-repeat;text-decoration:none}
+.approved-logo{flex:0 0 30%;width:30%;aspect-ratio:281/84;background-size:364.41281% auto;background-position:5.65276% 0.00000%;}
+.approved-nav{display:flex;flex:1;align-items:center;justify-content:space-between;gap:clamp(8px,2.1vw,30px)}
+.approved-nav a{position:relative;color:#fff;text-decoration:none;text-transform:uppercase;white-space:nowrap;font-family:Arial,'DM Sans',sans-serif;font-size:clamp(12px,1.35vw,22px);font-weight:600;letter-spacing:-.055em;line-height:1.2;padding:19px 2px 21px}
+.approved-nav a:hover,.approved-nav a.is-current{color:var(--approved-gold)}
+.approved-nav a.is-current::after{position:absolute;content:"";bottom:7px;left:-3px;right:-3px;height:4px;background:var(--approved-gold)}
+.approved-menu-toggle{display:none}
+.approved-header a:focus-visible,.approved-footer a:focus-visible,.approved-menu-toggle:focus-visible{outline:2px solid var(--approved-gold);outline-offset:-3px}
+footer.approved-footer{display:block!important;min-height:0!important;width:100%!important;margin:0!important;padding:0!important;background:var(--approved-black)!important;border:0!important;text-align:left!important}
+.approved-footer-panels{display:grid;grid-template-columns:304fr 178fr 220fr 322fr;width:100%;align-items:start;gap:0}
+.approved-footer-brand{aspect-ratio:304/124;background-size:336.84211% auto;background-position:0.00000% 96.45892%;}
+.approved-footer-social{aspect-ratio:178/124;background-size:575.28090% auto;background-position:35.93381% 96.45892%;}
+.approved-footer-address{aspect-ratio:220/124;background-size:465.45455% auto;background-position:59.95025% 96.45892%;}
+.approved-footer-group{aspect-ratio:322/124;background-size:318.01242% auto;background-position:100.00000% 96.45892%;}
+.approved-footer-wood{width:100%;aspect-ratio:1024/50;background-size:100.00000% auto;background-position:0% 100.00000%;}
+.inner-main{min-height:0!important}
+.page-hero{min-height:clamp(235px,29vw,420px)!important}
+.page-hero h1{color:#fbc557!important}
+.page-content,.page-content.split{background:var(--approved-cream)!important}
+.page-content .button-gold{background:linear-gradient(100deg,#f3a817,#ffc44d)!important;border-color:#f3a817!important;color:#14110b!important}
+.page-content .button-outline{background:transparent!important;color:#21170c!important;border-color:#ba7b13!important}
+.page-treatments .page-hero:before,.page-prices .page-hero:before{left:46%!important;background-image:url('/approved-homepage.png.png')!important;background-size:auto 756.65%!important;background-position:right 56.56%!important}
+.page-story .page-hero:before{background-image:url('story-image.jpg')!important;background-position:center!important}
+.page-vouchers .page-hero:before{background-image:url('lotus-image.jpg')!important;background-position:center!important}
+.page-hero:after{background:linear-gradient(90deg,rgba(0,0,0,.98) 0%,rgba(0,0,0,.8) 32%,rgba(0,0,0,.17) 100%)!important}
+@media(min-width:901px){
+  .approved-header{min-height:0;gap:5.7%}
+  .approved-logo{flex-basis:29.5%;width:29.5%}
+  .approved-nav a{font-size:clamp(12px,1.38vw,22px)}
+}
+@media(max-width:900px){
+  .approved-header{min-height:78px;padding:4px 5%;flex-wrap:wrap;gap:0}
+  .approved-logo{flex:0 1 270px;width:min(70vw,270px);max-width:70vw}
+  .approved-menu-toggle{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;border:1px solid #d5a22d;border-radius:4px;background:transparent;color:var(--approved-gold);font:26px/1 Arial;cursor:pointer}
+  .approved-nav{flex:1 0 100%;width:100%;display:flex;flex-direction:column;align-items:stretch;gap:0;padding-bottom:10px}
+  .approved-header.menu-ready .approved-nav{display:none}
+  .approved-header.menu-ready .approved-nav.is-open{display:flex}
+  .approved-nav a{font-size:15px;letter-spacing:0;padding:14px 0;border-top:1px solid #504020}
+  .approved-nav a.is-current::after{left:0;right:auto;bottom:5px;width:40px;height:3px}
+  .approved-footer-panels{grid-template-columns:1fr 1fr;align-items:center;justify-items:center;gap:12px;padding:12px 4% 18px}
+  .approved-footer-panels>*{width:100%;max-width:335px}
+  .approved-footer-brand{aspect-ratio:288/104;background-size:355.55556% auto;background-position:1.35870% 95.94972%;}
+  .approved-footer-social{max-width:205px;aspect-ratio:164/104;background-size:624.39024% auto;background-position:36.27907% 95.94972%;}
+  .approved-footer-address{max-width:255px;aspect-ratio:208/104;background-size:492.30769% auto;background-position:59.80392% 95.94972%;}
+  .approved-footer-group{aspect-ratio:306/104;background-size:334.64052% auto;background-position:98.60724% 95.94972%;}
+  .approved-footer-wood{min-height:28px;background-size:cover;background-position:center bottom}
+}
+@media(max-width:500px){
+  .approved-header{min-height:72px;padding:4px}
+  .approved-logo{width:min(72vw,253px);flex-basis:min(72vw,253px);max-width:72vw}
+  .approved-menu-toggle{margin-right:12px}
+  .approved-nav{padding:0 18px 12px}
+  .approved-footer-panels{grid-template-columns:1fr;gap:4px;padding:12px 5%}
+  .approved-footer-panels>*{max-width:300px}
+  .approved-footer-social{max-width:190px}
+  .approved-footer-address{max-width:240px}
+  .treatment-grid{grid-template-columns:1fr!important}
+  .gallery-page-grid{grid-template-columns:1fr!important}
+  .gallery-page-grid img{height:240px!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
