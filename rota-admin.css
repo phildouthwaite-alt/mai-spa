@@ -1,0 +1,9 @@
+.rota-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.rota-controls label{display:flex;flex-direction:column}
+.rota-grid{display:grid;grid-template-columns:repeat(7,minmax(140px,1fr));gap:9px;overflow-x:auto;margin-top:16px;padding-bottom:8px}
+.rota-day{background:#191919;color:#f7efde;border:1px solid #b39a6170;border-radius:10px;padding:10px;min-height:150px}
+.rota-day h3{font-size:15px;color:#e5c27e;margin:0 0 12px}
+.rota-shift{background:#2c2924;border-left:3px solid #bc9b57;padding:9px;border-radius:4px;margin-bottom:8px;overflow-wrap:anywhere}
+.rota-shift p{margin:6px 0;font-size:13px}.rota-shift small{display:block;color:#ddd0bc}
+.rota-shift-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.rota-shift-actions button{padding:4px 7px;font-size:12px;cursor:pointer;border:1px solid #a88b53;background:transparent;color:#e5c27e;border-radius:4px}
+@media(max-width:700px){.rota-grid{display:grid;grid-template-columns:1fr;overflow:visible}.rota-day{min-height:0}}

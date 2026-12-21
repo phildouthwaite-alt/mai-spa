@@ -41,6 +41,8 @@ Apply these SQL files to the same D1 database, in numerical order, before using 
 11. `migrations/0011_analytics_geo.sql` — daily aggregate country/city reporting and short-lived daily deduplication tokens. The Worker also initializes these new tables idempotently on first use.
 
 12. `migrations/0012_booking_attendance.sql` — persistent attendee counts. The Worker initializes this table idempotently on first use; older bookings without a count display one person.
+13. `migrations/0013_booking_preferences.sql` — optional customer-requested therapist, distinct from staff assignment. Existing bookings have no preference.
+14. `migrations/0014_staff_rota.sql` — manager/owner staff shift scheduling, initialized idempotently by the Worker.
 Do not apply these migrations to a different database from the Worker `DB` binding.
 
 ## Cloudflare deployment checklist
@@ -75,3 +77,13 @@ The Worker enforces server-side role permissions, session cookies, CSRF checks o
 
 ## Deployment status
 Repository commits do not by themselves prove that Cloudflare has deployed the latest code or that migrations have been applied. Verify the Worker deployment and D1 schema in Cloudflare before relying on the live site.
+
+
+## Public language support
+The language selector provides English plus built-in Greek, Thai, Russian, German and French translations of the current public content. It remembers the visitor's selection on their device. Other languages use the visitor's browser translation; no paid API, external translator script, or new subscription is used. Newly edited text and unusual server errors may need new translations or browser translation. Non-English homepage views use the same responsive content, colours and images in real HTML instead of the original English-only desktop artwork. Booking values, voucher amounts and prices are not translated.
+
+## Finance reporting
+The Finance tab offers management summary, income/transaction detail, expense detail and outstanding bill reports for an inclusive date range. Preview the report, then print or choose Save as PDF in the browser. Reports are accessible only with Finance permissions. Income uses recorded UTC transaction dates and expenses use expense dates and current statuses, consistently with the existing dashboard. Part-paid records show gross amounts, because partial payment amounts are not stored. These reports are operational, not statutory accounting or tax reports.
+
+## Shift rota and therapist requests
+Owner and staff-management users can view, add, edit and remove same-day shifts in the weekly Shift Rota, using Cyprus local time. The rota guards against overlapping shifts by staff name; it does not alter online booking availability or automatically assign therapists. Preferred therapist names are optional free-text requests, kept separately from the assigned therapist.

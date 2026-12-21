@@ -1,0 +1,27 @@
+.finance-report-controls{margin-bottom:18px}
+.finance-report-buttons{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+#finance-report-preview{margin-top:20px}
+.finance-report-sheet{background:#fff;color:#212121;border:1px solid #d8cdb8;padding:clamp(12px,2vw,26px);border-radius:8px;line-height:1.45}
+.finance-report-sheet h2,.finance-report-sheet h3{color:#332609;margin:0 0 10px}
+.finance-report-sheet h3{margin-top:22px}
+.finance-report-sheet p{color:#404040;margin:5px 0 12px}
+.report-generated,.report-footnote{font-size:12px}
+.report-total{font-weight:700}
+.report-table-wrap{overflow-x:auto;margin:14px 0}
+.finance-report-sheet table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
+.finance-report-sheet th,.finance-report-sheet td{border:1px solid #d9d9d9;padding:8px;vertical-align:top;overflow-wrap:anywhere}
+.finance-report-sheet th{background:#eee7d8;color:#241b0b;font-weight:bold}
+.finance-report-sheet tr:nth-child(even){background:#faf8f4}
+#finance-print-sheet{display:none}
+@media print{
+ @page{size:A4 landscape;margin:12mm}
+ html,body.finance-printing{height:auto!important;overflow:visible!important;margin:0!important;background:#fff!important;color:#111!important}
+ body.finance-printing > :not(#finance-print-sheet){display:none!important}
+ body.finance-printing #finance-print-sheet{display:block!important;border:0;padding:0;border-radius:0;width:100%;box-shadow:none;color:#111;background:#fff}
+ #finance-print-sheet .report-table-wrap{overflow:visible!important}
+ #finance-print-sheet table{font-size:10pt;table-layout:fixed}
+ #finance-print-sheet thead{display:table-header-group}
+ #finance-print-sheet tr{break-inside:avoid}
+ #finance-print-sheet h3{break-after:avoid}
+ #finance-print-sheet th,#finance-print-sheet td{padding:5px}
+}
