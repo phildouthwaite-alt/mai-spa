@@ -54,3 +54,18 @@
 #public-treatments-list .menu-dropdown .menu-option-link::after{content:"›";color:#ffca65;font-size:22px;line-height:1;flex-shrink:0}
 #public-treatments-list .menu-dropdown .menu-option-link:hover{background:#332819}
 #public-treatments-list .menu-dropdown .menu-option-link:focus-visible{outline:2px solid #ffca65;outline-offset:-2px;background:#332819}
+
+/* Treatment-specific imagery, layered below real menu text and booking controls. */
+.page-treatments #public-treatments-list .menu-treatment[data-treatment-photo]{position:relative!important;isolation:isolate;background:#15120f!important}
+.page-treatments #public-treatments-list .menu-treatment[data-treatment-photo]::before{content:"";position:absolute;inset:0 0 0 29%;z-index:-1;pointer-events:none;background-image:linear-gradient(90deg,#15120f 0%,rgba(21,18,15,.9) 18%,rgba(15,12,9,.58) 51%,rgba(15,12,9,.35) 100%),var(--menu-treatment-photo);background-size:cover;background-position:right center;background-repeat:no-repeat}
+.page-treatments #public-treatments-list .menu-treatment[data-treatment-photo] .card-copy{position:relative!important;z-index:1}
+.page-treatments #public-treatments-list .menu-treatment[data-treatment-photo] .menu-dropdown{background:rgba(15,12,9,.82)}
+.page-treatments #public-treatments-list .menu-treatment[data-treatment-photo] .menu-dropdown[open]{background:rgba(15,12,9,.96)}
+.page-treatments #public-treatments-list [data-treatment-photo="traditional-thai"]{--menu-treatment-photo:url('/assets/treatment-traditional-thai-20261221.webp')}
+.page-treatments #public-treatments-list [data-treatment-photo="relaxation"]{--menu-treatment-photo:url('/assets/treatment-relaxation-20261221.webp')}
+.page-treatments #public-treatments-list [data-treatment-photo="deep-tissue"]{--menu-treatment-photo:url('/assets/treatment-deep-tissue-20261221.webp')}
+.page-treatments #public-treatments-list [data-treatment-photo="hot-stones"]{--menu-treatment-photo:url('/assets/treatment-hot-stones-20261221.webp')}
+.page-treatments #public-treatments-list [data-treatment-photo="foot"]{--menu-treatment-photo:url('/assets/treatment-foot-20261221.webp')}
+@media(max-width:700px){
+  .page-treatments #public-treatments-list .menu-treatment[data-treatment-photo]::before{inset:0;background-image:linear-gradient(90deg,rgba(12,10,8,.92) 0%,rgba(12,10,8,.72) 38%,rgba(12,10,8,.5) 100%),linear-gradient(0deg,rgba(12,10,8,.42),transparent 65%),var(--menu-treatment-photo);background-position:right center}
+}

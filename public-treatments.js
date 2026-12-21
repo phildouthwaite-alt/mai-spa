@@ -7,6 +7,13 @@
   };
   const order = ['traditional thai massage','relaxation massage','deep tissue / sports','hot stones','foot massage'];
   const keyFor = value => String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const treatmentPhotos = new Map([
+    ['traditional thai massage','traditional-thai'],
+    ['relaxation massage','relaxation'],
+    ['deep tissue / sports','deep-tissue'],
+    ['hot stones','hot-stones'],
+    ['foot massage','foot']
+  ]);
   const euro = value => new Intl.NumberFormat('en-IE', {style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2}).format(value);
   function group(rows) {
     const grouped = new Map();
@@ -63,6 +70,7 @@
     if (!items.length) { el.append(make('p','public-menu-status','No treatments are currently published. Please contact MaiSpa for details.')); return; }
     for (const item of items) {
       const card = make('article','treatment-card menu-treatment');
+      if (useDropdown && treatmentPhotos.has(item.key)) card.dataset.treatmentPhoto = treatmentPhotos.get(item.key);
       const copy = make('div','card-copy');
       const details = make('div','menu-details');
       details.append(make('h3','',item.name));
