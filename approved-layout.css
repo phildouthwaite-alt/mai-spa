@@ -82,3 +82,19 @@ html{scroll-padding-top:clamp(88px,8.3vw,220px)}
   html{scroll-padding-top:92px}
   .approved-nav{max-height:calc(100vh - 86px);max-height:calc(100dvh - 86px);overflow-y:auto;overscroll-behavior:contain;min-height:0}
 }
+
+/* Opening announcement is an addition to the approved design, not a replacement for it. */
+.opening-announcement{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 16px;text-align:center;background:linear-gradient(100deg,#b57b22,#ffcf69,#c28c2d);color:#1b1409;min-height:40px;padding:9px 16px;font:600 clamp(13px,1.3vw,17px)/1.35 'DM Sans',Arial,sans-serif;border-bottom:1px solid #6e4613}
+.opening-announcement strong{letter-spacing:.11em;font-weight:800}
+.opening-announcement time{font-weight:800;white-space:nowrap}
+@media(max-width:500px){.opening-announcement{gap:2px 10px;min-height:38px;padding:8px 10px}}
+
+.voucher-request{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:540px}
+.voucher-request label{display:grid;gap:6px;color:#453a2b;font-size:14px;font-weight:600}
+.voucher-request label[hidden]{display:none!important}
+.voucher-request input,.voucher-request select{width:100%;min-height:46px;padding:10px 12px;background:#fff;border:1px solid #cdbb9c;border-radius:3px;color:#1b170e;font:inherit}
+.voucher-request p,.voucher-request-actions,.voucher-request noscript{grid-column:1/-1;margin:0}
+.voucher-total strong{font-size:24px;color:#94620f}.voucher-request-actions{display:flex;flex-wrap:wrap;gap:9px}
+@media(max-width:600px){.voucher-request{grid-template-columns:1fr}.voucher-request-actions{flex-direction:column}}
+.gallery-page-grid a{display:block;text-decoration:none}.gallery-page-grid a:focus-visible{outline:3px solid #a8751b;outline-offset:2px}
+.gallery-page-grid a:hover img{filter:brightness(1.08)}

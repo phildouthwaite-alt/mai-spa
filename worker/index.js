@@ -110,6 +110,17 @@ async function customerNotificationPrefs(env,customerId){
  try{return (await env.DB.prepare('SELECT sms_opt_in,whatsapp_opt_in FROM customers WHERE id=?').bind(customerId).first())||{sms_opt_in:0,whatsapp_opt_in:0}}
  catch{return {sms_opt_in:0,whatsapp_opt_in:0}}
 }
+// Public appointments are available only from the anticipated opening date.
+const PUBLIC_OPENING_DATE='2027-03-01';
+const PUBLIC_SLOT_MINUTES=30;
+const PUBLIC_BOOKING_HORIZON=90*86400000;
+const publicBookingFormatter=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Nicosia',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const publicBookingParts=d=>Object.fromEntries(publicBookingFormatter.formatToParts(d).map(p=>[p.type,p.value]));
+const publicBookingDay=p=>p.year+'-'+p.month+'-'+p.day;
+function publicSlotAllowed(date,duration,now=Date.now()){
+ const p=publicBookingParts(date),h=Number(p.hour),m=Number(p.minute);
+ return publicBookingDay(p)>=PUBLIC_OPENING_DATE&&p.weekday!=='Sun'&&h>=9&&h<19&&m%PUBLIC_SLOT_MINUTES===0&&Number(p.second)===0&&date.getUTCMilliseconds()===0&&h*60+m+duration<=19*60&&date.getTime()>=now+30*60000&&date.getTime()<=now+PUBLIC_BOOKING_HORIZON;
+}
 async function api(req,env,url){
  // Apply the approved menu release before any treatment or booking API reads it.
  if(/^\/api\/treatments(?:\/|$)/.test(url.pathname)||url.pathname==='/api/booking-availability'||url.pathname==='/api/booking-requests') await applyApprovedMenu(env.DB);
@@ -255,21 +266,21 @@ async function api(req,env,url){
  }
  if(url.pathname==='/api/booking-availability'&&req.method==='GET'){
   const day=String(url.searchParams.get('date')||''),treatmentId=String(url.searchParams.get('treatment_id')||'');
-  if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(day)||!treatmentId)return json({error:'Choose a date and treatment.'},400);
+  if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(day)||!treatmentId||!Number.isFinite(Date.parse(day+'T00:00:00Z'))||new Date(day+'T00:00:00Z').toISOString().slice(0,10)!==day)return json({error:'Choose a valid date and treatment.'},400);
+  if(day<PUBLIC_OPENING_DATE)return json({slots:[],openingDate:PUBLIC_OPENING_DATE,message:'Appointments are available from the expected opening date of 1 March 2027.'});
   const treatment=await env.DB.prepare('SELECT duration FROM treatments WHERE id=? AND active=1').bind(treatmentId).first();
   if(!treatment)return json({error:'Treatment unavailable.'},404);
-  const duration=Math.max(1,Number(treatment.duration||0)),fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Nicosia',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-  const parts=d=>Object.fromEntries(fmt.formatToParts(d).map(p=>[p.type,p.value]));
+  const duration=Math.max(1,Number(treatment.duration||0));
   const rows=await env.DB.prepare("SELECT start_at,duration,status,hold_expires_at FROM bookings WHERE status='confirmed' OR (status='pending' AND hold_expires_at IS NOT NULL AND unixepoch(hold_expires_at)>unixepoch('now'))").all();
   const busy=(rows.results||[]).map(r=>({start:Date.parse(r.start_at),end:Date.parse(r.start_at)+Number(r.duration||0)*60000}));
   const slots=[],now=Date.now();
-  for(let t=Date.parse(day+'T00:00:00Z')-86400000;t<=Date.parse(day+'T23:59:00Z')+86400000;t+=15*60000){
-   const d=new Date(t),p=parts(d),localDay=p.year+'-'+p.month+'-'+p.day,h=Number(p.hour),m=Number(p.minute);
-   if(localDay!==day||p.weekday==='Sun'||h<9||h>=19||(h*60+m+duration)>19*60||t<now+30*60000)continue;
+  for(let t=Date.parse(day+'T00:00:00Z')-86400000;t<=Date.parse(day+'T23:59:00Z')+86400000;t+=PUBLIC_SLOT_MINUTES*60000){
+   const d=new Date(t),p=publicBookingParts(d),h=Number(p.hour),m=Number(p.minute);
+   if(publicBookingDay(p)!==day||!publicSlotAllowed(d,duration,now))continue;
    if(busy.some(b=>t<b.end&&t+duration*60000>b.start))continue;
    slots.push({value:d.toISOString(),label:String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')});
   }
-  return json({slots,openingHours:'Monday–Saturday, 09:00–19:00',timezone:'Europe/Nicosia'});
+  return json({slots,openingDate:PUBLIC_OPENING_DATE,openingHours:'Monday–Saturday, 09:00–19:00',timezone:'Europe/Nicosia'});
  }
  if(url.pathname==='/api/booking-requests'&&req.method==='POST'){
   if(!sameOrigin(req))return json({error:'Invalid origin'},403);
@@ -286,6 +297,7 @@ async function api(req,env,url){
   const start=new Date(String(b.start_at));if(!Number.isFinite(start.getTime())||start.getTime()<Date.now()+30*60000||start.getTime()>Date.now()+90*86400000)return json({error:'Please choose a time at least 30 minutes from now and within the next 90 days.'},400);
   const treatment=await env.DB.prepare('SELECT id,name,price,duration FROM treatments WHERE id=? AND active=1').bind(treatmentId).first();
   if(!treatment)return json({error:'That treatment is no longer available. Please refresh and choose another.'},400);
+  if(!publicSlotAllowed(start,Math.max(1,Number(treatment.duration||0))))return json({error:'Choose an available half-hour appointment from 1 March 2027 onwards, during opening hours.'},400);
   const normalizedPhone=phone.replace(/[\s().-]/g,'');
   const smsOptIn=b.sms_opt_in===true||b.sms_opt_in==='true'?1:0,whatsappOptIn=b.whatsapp_opt_in===true||b.whatsapp_opt_in==='true'?1:0;
   let customer=await env.DB.prepare('SELECT id FROM customers WHERE phone=?').bind(normalizedPhone).first();
@@ -396,7 +408,7 @@ export default {async fetch(req,env){
  const response=await env.ASSETS.fetch(req);
  if(req.method!=='GET'||!response.headers.get('content-type')?.includes('text/html'))return response;
  const pageMap={'/':'home','/index.html':'home','/story.html':'story','/treatments.html':'treatments','/prices.html':'prices','/vouchers.html':'vouchers','/gallery.html':'gallery','/contact.html':'contact','/booking.html':'booking'};
- const key=pageMap[url.pathname]||'';
+ const key=pageMap[url.pathname]||pageMap[url.pathname+'.html']||'';
  // Server-side aggregate analytics: record every successful public HTML page view without cookies or a browser consent banner.
  // Raw IP addresses are never stored; the visitor identifier is a SHA-256 hash used for approximate unique-visitor counts.
  try{
@@ -415,7 +427,7 @@ export default {async fetch(req,env){
  let seo={};if(key){try{const row=await env.DB.prepare('SELECT * FROM seo_settings WHERE page_key=?').bind(key).first();if(row)seo=row}catch{}}
  return new HTMLRewriter()
  .on('head', {element(e){if(seo.title)e.append('<title>'+escapeHtml(seo.title)+'</title>',{html:true});if(seo.description)e.append('<meta name="description" content="'+escapeHtml(seo.description)+'">',{html:true});if(seo.canonical)e.append('<link rel="canonical" href="'+escapeHtml(seo.canonical)+'">',{html:true});if(seo.og_title)e.append('<meta property="og:title" content="'+escapeHtml(seo.og_title)+'">',{html:true});if(seo.og_description)e.append('<meta property="og:description" content="'+escapeHtml(seo.og_description)+'">',{html:true});if(seo.og_image)e.append('<meta property="og:image" content="'+escapeHtml(seo.og_image)+'">',{html:true});}})
- .on('body',{element(e){e.append('<script src="/public-content.js" defer></script>',{html:true})}})
+ .on('body',{element(e){e.append('<script src="/public-content.js?v=20261221-1" defer></script>',{html:true})}})
  .transform(response);
 }};
 function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
