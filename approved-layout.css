@@ -98,3 +98,17 @@ html{scroll-padding-top:clamp(88px,8.3vw,220px)}
 @media(max-width:600px){.voucher-request{grid-template-columns:1fr}.voucher-request-actions{flex-direction:column}}
 .gallery-page-grid a{display:block;text-decoration:none}.gallery-page-grid a:focus-visible{outline:3px solid #a8751b;outline-offset:2px}
 .gallery-page-grid a:hover img{filter:brightness(1.08)}
+
+/* Activate the three approved social icons in the existing footer artwork. */
+.approved-footer-social{position:relative}
+.approved-footer-social .approved-social-link{position:absolute;display:block;z-index:2;top:43%;height:34%;width:20%;background:transparent;text-decoration:none;border-radius:3px;cursor:pointer}
+.approved-footer-social .social-facebook{left:10%}
+.approved-footer-social .social-instagram{left:30%}
+.approved-footer-social .social-tiktok{left:50%}
+.approved-footer-social .approved-social-link:focus-visible{outline:2px solid #ffbf40;outline-offset:0}
+.approved-footer-social .approved-social-link:hover{background:#ffbf401f}
+/* Do not display the unidentified fourth artwork icon without a confirmed profile. */
+.approved-footer-social::after{content:"";position:absolute;top:46%;left:71%;width:20%;height:27%;background:#0d0d0d;pointer-events:none}
+.contact-social-links{margin:5px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#51483c;font-size:clamp(14px,1vw,17px)}
+.contact-social-links a{text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+@media(max-width:900px){.approved-footer-social .approved-social-link{top:39%;height:43%;width:21%}.approved-footer-social .social-facebook{left:7%}.approved-footer-social .social-instagram{left:28%}.approved-footer-social .social-tiktok{left:49%}.approved-footer-social::after{left:71%;top:46%;width:22%;height:27%}}
