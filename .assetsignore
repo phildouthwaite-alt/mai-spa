@@ -11,3 +11,7 @@ wrangler.toml
 .env.*
 .dev.vars
 .dev.vars.*
+worker
+worker/**
+migrations
+migrations/**

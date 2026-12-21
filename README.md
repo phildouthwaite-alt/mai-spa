@@ -21,7 +21,7 @@ MaiSpa is a Thai massage and therapy website with a multi-user admin backend, cu
 - Card terminal processing is not integrated. Card payments are recorded after staff manually confirm the terminal result.
 - Gift voucher issuance is implemented; online voucher redemption/balance management is not yet implemented.
 - Gallery currently previews existing image assets; secure upload/replacement is not implemented.
-- SEO and aggregate analytics modules are included.
+- SEO and aggregate analytics modules are included. Analytics reports approximate countries and cities for successful public HTML page views using Cloudflare request metadata. Only daily location aggregates and short-lived, location-free daily deduplication tokens are added; existing analytics records are preserved. Older records cannot be backfilled with location.
 
 ## Required D1 migrations
 
@@ -37,6 +37,7 @@ Apply these SQL files to the same D1 database, in numerical order, before using 
 8. `migrations/0008_booking_holds.sql` — 30-minute public booking holds.
 9. `migrations/0009_booking_calendar.sql` — Microsoft 365 calendar event references.
 10. `migrations/0010_notification_preferences.sql` — explicit customer opt-ins for SMS and WhatsApp appointment updates.
+11. `migrations/0011_analytics_geo.sql` — daily aggregate country/city reporting and short-lived daily deduplication tokens. The Worker also initializes these new tables idempotently on first use.
 
 Do not apply these migrations to a different database from the Worker `DB` binding.
 

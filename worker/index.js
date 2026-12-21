@@ -1,4 +1,5 @@
 import { applyApprovedMenu } from './approved-menu-20261220.js';
+import { recordGeoVisit, getGeoSummary } from './analytics-geo.js';
 const SESSION_HOURS=8;
 const BASE_PERMISSIONS={
  owner:{all:true},
@@ -197,7 +198,9 @@ async function api(req,env,url){
    const devices=await env.DB.prepare('SELECT device,SUM(views) views FROM analytics_daily WHERE day>=? GROUP BY device ORDER BY views DESC').bind(since).all();
    const total=await env.DB.prepare('SELECT SUM(views) views FROM analytics_daily WHERE day>=?').bind(since).first();
    const unique=await env.DB.prepare('SELECT COUNT(DISTINCT visitor_hash) visitors FROM analytics_visitors WHERE day>=?').bind(since).first();
-   return json({days,daily:daily.results,visitors:visitors.results,pages:pages.results,sources:sources.results,devices:devices.results,totalViews:total?.views||0,uniqueVisitors:unique?.visitors||0});
+   let locations={available:false,countries:[],cities:[],firstDay:null};
+   try{locations=await getGeoSummary(env.DB,since)}catch(error){console.error('Location analytics summary unavailable',error)}
+   return json({days,daily:daily.results,visitors:visitors.results,pages:pages.results,sources:sources.results,devices:devices.results,totalViews:total?.views||0,uniqueVisitors:unique?.visitors||0,locations});
  }
  if(url.pathname==='/api/seo'&&req.method==='GET'){
    const c=await requireUser(req,env,'settings');if(c.error)return c.error;
@@ -423,6 +426,8 @@ export default {async fetch(req,env){
   const device=/tablet|ipad/i.test(ua)?'tablet':/mobile|android|iphone/i.test(ua)?'mobile':'desktop';
   await env.DB.prepare('INSERT INTO analytics_daily(day,page,source,device,views) VALUES(?,?,?,?,1) ON CONFLICT(day,page,source,device) DO UPDATE SET views=views+1').bind(day,page,source,device).run();
   await env.DB.prepare('INSERT OR IGNORE INTO analytics_visitors(day,visitor_hash) VALUES(?,?)').bind(day,visitorHash).run();
+  // Geographic analytics excludes admin/login pages and unsuccessful responses.
+  if(key&&response.ok){try{await recordGeoVisit(env.DB,req,day,visitorHash)}catch(error){console.error('Location analytics recording failed',error)}}
  }catch(error){console.error('Analytics recording failed',error)}
  let seo={};if(key){try{const row=await env.DB.prepare('SELECT * FROM seo_settings WHERE page_key=?').bind(key).first();if(row)seo=row}catch{}}
  return new HTMLRewriter()

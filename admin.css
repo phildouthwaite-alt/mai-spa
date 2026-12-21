@@ -139,3 +139,16 @@
 .analytics-chart-card .hint{color:#e0d4c1}
 .analytics-bar-row{color:#eee2cf}
 .analytics-bar-row b{color:#f5dca8}
+
+/* Aggregate country and city reports: same dark/gold analytics cards. */
+.analytics-location-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
+.analytics-location-columns>.analytics-chart-card{min-width:0}
+.analytics-location-list{max-height:390px;overflow:auto;overscroll-behavior:contain}
+.analytics-location-table{width:100%;min-width:0!important;table-layout:fixed;border-collapse:separate;border-spacing:0;background:transparent;color:#eee2cf}
+.analytics-location-table th,.analytics-location-table td{padding:10px 8px;border-bottom:1px solid #ffffff16;font-size:12px;overflow-wrap:anywhere;vertical-align:middle;text-align:left}
+.analytics-location-table th{position:sticky;top:0;z-index:1;background:#22201b;color:#e4c995;font-size:11px;letter-spacing:0;text-transform:none}
+.analytics-location-table td:first-child{font-weight:500}
+.analytics-location-table th:not(:first-child),.analytics-location-table td:not(:first-child){width:25%;text-align:right;font-variant-numeric:tabular-nums}
+.analytics-location-table td:nth-child(2){color:#f5dca8;font-weight:700}
+.analytics-location-table small{display:block;color:#c8bdab;font-size:11px;font-weight:400;margin-top:3px}
+@media(max-width:900px){.analytics-location-columns{grid-template-columns:1fr;gap:10px}}
