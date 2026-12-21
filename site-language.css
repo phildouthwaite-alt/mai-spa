@@ -31,3 +31,8 @@ html.maispa-readable-home .home-mobile{display:block!important}
  html.maispa-readable-home .home-amounts a{border:1px solid #c69a43;border-radius:24px;color:#ffdb8b;text-decoration:none;min-height:44px;display:grid;place-items:center;padding:8px 14px}
 }
 @media(max-width:500px){.site-language-control{font-size:12px}.site-language-control select{max-width:180px;font-size:12px}}
+
+/* Long translated words need a smaller type scale on the responsive hero. */
+html.maispa-readable-home:not([lang="en"]) .home-mobile-copy h1{font-size:clamp(32px,5.1vw,68px);line-height:1.08;word-break:normal;overflow-wrap:normal;hyphens:auto}
+@media(min-width:901px){html.maispa-readable-home:not([lang="en"]) .home-mobile-copy h1{font-size:clamp(32px,3.65vw,62px)}}
+@media(max-width:900px){html.maispa-readable-home:not([lang="en"]) .home-mobile-copy h1{font-size:clamp(30px,4.7vw,48px)}}
