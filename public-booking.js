@@ -28,7 +28,7 @@
  }
  select.addEventListener('change',availability);dateInput.addEventListener('change',availability);
  form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;if(!timeSelect.value){setStatus('Please choose an available appointment time.',true);return}
-   submit.disabled=true;submit.textContent='Sending…';setStatus('Sending your appointment request…');const data=Object.fromEntries(new FormData(form).entries());delete data.booking_date;
+   submit.disabled=true;submit.textContent='Sending…';setStatus('Sending your appointment request…');const data=Object.fromEntries(new FormData(form).entries());delete data.booking_date;data.party_size=Number(data.party_size);
    try{const r=await fetch('/api/booking-requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await r.json().catch(()=>({}));if(!r.ok)throw new Error(result.error||'Unable to send your request. Please try again.');++sequence;form.reset();setDateBounds();clearTimes('Choose a treatment and date first');setStatus('Thank you. Your request has been received and the selected time is held for 30 minutes while MaiSpa reviews it. We will contact you to confirm.')}
    catch(err){setStatus(err.message,true);await availability()}finally{submit.disabled=false;submit.textContent='Send booking request ›'}
  });

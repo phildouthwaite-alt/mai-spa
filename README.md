@@ -7,6 +7,7 @@ MaiSpa is a Thai massage and therapy website with a multi-user admin backend, cu
 - Shared styles: `styles.css`, `pages.css`
 - `public-content.js` loads published homepage, contact and opening-hours content from the Worker.
 - `public-booking.js` loads active treatments and submits appointment requests to `/api/booking-requests`.
+- Public and staff booking forms record the number of people attending (1–20, default 1). Group requests require staff confirmation of therapist availability and total price; the existing treatment price and slot logic are unchanged.
 - Public booking submissions are saved with status `pending`; they are requests, not confirmed appointments. Staff must contact the customer and confirm availability.
 - Public booking requests are limited to five per IP-hash per hour. The raw client IP is not stored in this rate-limit table.
 
@@ -39,6 +40,7 @@ Apply these SQL files to the same D1 database, in numerical order, before using 
 10. `migrations/0010_notification_preferences.sql` — explicit customer opt-ins for SMS and WhatsApp appointment updates.
 11. `migrations/0011_analytics_geo.sql` — daily aggregate country/city reporting and short-lived daily deduplication tokens. The Worker also initializes these new tables idempotently on first use.
 
+12. `migrations/0012_booking_attendance.sql` — persistent attendee counts. The Worker initializes this table idempotently on first use; older bookings without a count display one person.
 Do not apply these migrations to a different database from the Worker `DB` binding.
 
 ## Cloudflare deployment checklist

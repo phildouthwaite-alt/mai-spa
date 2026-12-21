@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS booking_attendance (booking_id TEXT PRIMARY KEY REFERENCES bookings(id) ON DELETE CASCADE, party_size INTEGER NOT NULL DEFAULT 1 CHECK(typeof(party_size)='integer' AND party_size BETWEEN 1 AND 20));
