@@ -2,21 +2,21 @@
    to exclude header and footer. Shared real navigation and footer replace them. */
 .home-approved{margin:0!important;padding:0!important;width:100%;background:#080706}
 .home-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-.home-artwork{position:relative;width:100%;aspect-ratio:1024/1272;overflow:hidden}
-.home-approved-image{position:absolute;inset:auto;left:0;top:-7.07547%;width:100%;height:auto;display:block;max-width:none}
+.home-artwork{position:relative;width:100%;aspect-ratio:1024/1277;overflow:hidden}
+.home-approved-image{position:absolute;inset:auto;left:0;top:-6.656%;width:100%;height:auto;display:block;max-width:none}
 .home-hotspot{display:block;position:absolute;z-index:2;border:0;background:transparent!important;text-decoration:none;cursor:pointer;border-radius:4px}
 .home-hotspot:focus-visible{outline:3px solid #ffdb8b;outline-offset:2px;box-shadow:0 0 0 2px #151008}
-.home-book-top{left:6.8%;top:26.126%;width:31%;height:4.054%}
-.home-wa{left:6.8%;top:31.091%;width:28.6%;height:4.054%}
-.home-treatments{left:5.4%;top:63.316%;width:24%;height:4.054%}
-.home-voucher-0{left:6.4%;top:78.213%;width:4.8%;height:2.533%}
-.home-voucher-1{left:11.3%;top:78.213%;width:4.9%;height:2.533%}
-.home-voucher-2{left:16.3%;top:78.213%;width:4.9%;height:2.533%}
-.home-voucher-3{left:21.3%;top:78.213%;width:5.3%;height:2.533%}
-.home-voucher-custom{left:26.8%;top:78.213%;width:7.4%;height:2.533%}
-.home-voucher{left:8.7%;top:81.455%;width:25%;height:3.648%}
-.home-story{left:60%;top:81.050%;width:18%;height:3.750%}
-.home-book-bottom{left:56%;top:93.515%;width:30.5%;height:3.952%}
+.home-book-top{left:6.8%;top:26.415%;width:31%;height:4.038%}
+.home-wa{left:6.8%;top:31.361%;width:28.6%;height:4.038%}
+.home-treatments{left:5.4%;top:63.460%;width:24%;height:4.038%}
+.home-voucher-0{left:6.4%;top:78.298%;width:4.8%;height:2.523%}
+.home-voucher-1{left:11.3%;top:78.298%;width:4.9%;height:2.523%}
+.home-voucher-2{left:16.3%;top:78.298%;width:4.9%;height:2.523%}
+.home-voucher-3{left:21.3%;top:78.298%;width:5.3%;height:2.523%}
+.home-voucher-custom{left:26.8%;top:78.298%;width:7.4%;height:2.523%}
+.home-voucher{left:8.7%;top:81.528%;width:25%;height:3.634%}
+.home-story{left:60%;top:81.124%;width:18%;height:3.735%}
+.home-book-bottom{left:56%;top:93.540%;width:30.5%;height:3.937%}
 .home-mobile{display:none}
 @media(max-width:900px){
  .home-artwork{display:none}.home-mobile{display:block;color:#fff;font:400 16px/1.6 'DM Sans',Arial,sans-serif}
