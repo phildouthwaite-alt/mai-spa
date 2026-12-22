@@ -152,3 +152,25 @@
 .analytics-location-table td:nth-child(2){color:#f5dca8;font-weight:700}
 .analytics-location-table small{display:block;color:#c8bdab;font-size:11px;font-weight:400;margin-top:3px}
 @media(max-width:900px){.analytics-location-columns{grid-template-columns:1fr;gap:10px}}
+
+/* Analytics calendar filters and accessible drill-down chart */
+#analytics .panel-head{flex-wrap:wrap;align-items:flex-start;gap:16px}
+.analytics-period-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-left:auto;max-width:100%}
+.analytics-period-controls>label,.analytics-date-controls label{display:flex;flex-direction:column;gap:5px;margin:0;min-width:0}
+.analytics-date-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px;max-width:100%}
+.analytics-period-controls [hidden]{display:none!important}
+.analytics-date-controls input[type=date]{width:145px;max-width:100%;min-height:38px}
+.analytics-period-controls button{white-space:nowrap;min-height:38px}
+.analytics-selection-summary{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.analytics-selection-summary strong{font-size:14px;color:inherit}
+.analytics-selection-summary .hint{margin:0}
+.analytics-selection-summary .hint[data-error=true]{color:#b7463d;font-weight:600}
+.analytics-chart{height:255px;padding:8px 1px 5px;align-items:stretch;gap:6px}
+.analytics-chart button.analytics-day{appearance:none;border:1px solid transparent;background:transparent;padding:4px;min-width:46px;flex:1 0 46px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;border-radius:6px;cursor:pointer;gap:6px;color:#f3e5c9}
+.analytics-chart button.analytics-day:hover,.analytics-chart button.analytics-day:focus-visible{border-color:#c9ad70;background:#ffffff0d;outline:0}
+.analytics-chart .analytics-day-track{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.analytics-chart .analytics-day-track i{width:min(100%,48px);height:var(--bar-height,2%);min-height:2px;max-height:100%}
+.analytics-chart button.analytics-day[data-zero=true] .analytics-day-track i{background:#756b57}
+.analytics-chart button.analytics-day small{transform:none;margin:0;white-space:nowrap;text-align:center;font-size:10px;line-height:1.4}
+.analytics-chart button.analytics-day .analytics-day-count{font-size:10px;color:#f5dca8;text-align:center;line-height:1.1}
+@media(max-width:680px){.analytics-period-controls{width:100%;margin-left:0}.analytics-period-controls>label{width:100%}.analytics-date-controls{width:100%}.analytics-date-controls label{flex:1 1 125px}.analytics-date-controls input[type=date]{width:100%}.analytics-chart button.analytics-day{min-width:46px;flex-basis:46px}}

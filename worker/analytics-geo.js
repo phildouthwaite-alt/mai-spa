@@ -39,11 +39,11 @@ export async function recordGeoVisit(db,req,day,visitorHash){
   db.prepare('INSERT INTO analytics_geo_daily(day,country,city,views,visitors) VALUES(?,?,?,1,changes()) ON CONFLICT(day,country,city) DO UPDATE SET views=views+1,visitors=visitors+excluded.visitors').bind(day,country,city)
  ]);
 }
-export async function getGeoSummary(db,since){
+export async function getGeoSummary(db,since,until){
  await ensureSchema(db);
  const [countries,cities,first]=await db.batch([
-  db.prepare('SELECT country,SUM(visitors) AS visitors,SUM(views) AS views FROM analytics_geo_daily WHERE day>=? GROUP BY country ORDER BY visitors DESC,views DESC,country').bind(since),
-  db.prepare('SELECT country,city,SUM(visitors) AS visitors,SUM(views) AS views FROM analytics_geo_daily WHERE day>=? GROUP BY country,city ORDER BY visitors DESC,views DESC,country,city LIMIT 500').bind(since),
+  db.prepare('SELECT country,SUM(visitors) AS visitors,SUM(views) AS views FROM analytics_geo_daily WHERE day BETWEEN ? AND ? GROUP BY country ORDER BY visitors DESC,views DESC,country').bind(since,until),
+  db.prepare('SELECT country,city,SUM(visitors) AS visitors,SUM(views) AS views FROM analytics_geo_daily WHERE day BETWEEN ? AND ? GROUP BY country,city ORDER BY visitors DESC,views DESC,country,city LIMIT 500').bind(since,until),
   db.prepare('SELECT MIN(day) AS firstDay FROM analytics_geo_daily')
  ]);
  return {available:true,countries:countries.results||[],cities:cities.results||[],firstDay:first.results?.[0]?.firstDay||null};

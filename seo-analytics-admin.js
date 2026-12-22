@@ -24,4 +24,104 @@ function renderLocations(locations){
  if(locations?.firstDay){const d=new Date(locations.firstDay+'T00:00:00Z');if(!Number.isNaN(d.getTime()))start='Location records started '+new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(d)+'.';}
  note.textContent=start+' Earlier traffic has no location records. Locations are approximate (VPNs and mobile networks may affect accuracy). Visitors are counted once per day in the first observed location; repeat days count again. Admin and login pages are excluded. Up to 500 cities are displayed.';
 }
-async function loadAnalytics(){try{const preset=$('#analytics-period').value.split(''),v=$('#analytics-period').value,mode=v.startsWith('day')?'day':v.startsWith('week')?'week':'month',days=mode==='day'?Number(v.slice(3)):mode==='week'?84:365,d=await req('/api/analytics/summary?days='+days+'&bucket='+mode);$('#analytics-views').textContent=Number(d.totalViews).toLocaleString();$('#analytics-visitors').textContent=Number(d.uniqueVisitors).toLocaleString();const top=d.pages[0];$('#analytics-top-page').textContent=top?top.page:'—';$('#analytics-top-count').textContent=top?Number(top.views).toLocaleString()+' views':'';$('#analytics-top-source').textContent=d.sources[0]?.source||'—';const daily=d.daily;const max=Math.max(...daily.map(x=>Number(x.views)),1);$('#analytics-chart').innerHTML=daily.length?daily.map(x=>'<div class="analytics-day"><i title="'+x.day+': '+x.views+' views" style="height:'+Math.max(2,Number(x.views)/max*100)+'%"></i><small>'+x.day.slice(5)+'</small></div>').join(''):'<p class="hint">No page views recorded for this period yet. Refresh after visiting the public website.</p>';renderBars($('#analytics-pages'),d.pages,'page','views');renderBars($('#analytics-sources'),d.sources,'source','views');renderBars($('#analytics-devices'),d.devices,'device','views');renderLocations(d.locations)}catch(e){$('#analytics-views').textContent='—';$('#analytics-visitors').textContent='—';$('#analytics-chart').innerHTML='<p class="hint">'+escapeHtml(e.message)+'</p>';renderLocations(null)}}$('#analytics-period').addEventListener('change',loadAnalytics);const diagnosticButton=$('#analytics-diagnostic-button');if(diagnosticButton)diagnosticButton.addEventListener('click',runAnalyticsDiagnostic);document.addEventListener('maispa-auth-ready',()=>{initSEO();loadAnalytics()});document.querySelectorAll('.nav-item[data-panel="seo"],.nav-item[data-panel="analytics"]').forEach(b=>b.addEventListener('click',()=>b.dataset.panel==='seo'?initSEO():loadAnalytics()));})();
+const analyticsPeriod=$('#analytics-period'),singleDate=$('#analytics-single-date'),startDate=$('#analytics-start'),endDate=$('#analytics-end'),analyticsStatus=$('#analytics-range-status'),backRange=$('#analytics-back-range');
+const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const shortDateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const monthFormat=new Intl.DateTimeFormat('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'});
+const isoDate=value=>new Date(value+'T00:00:00Z');
+function cyprusToday(){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Nicosia',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const p=kind=>parts.find(x=>x.type===kind).value;return p('year')+'-'+p('month')+'-'+p('day')}
+function shiftDay(day,amount){return new Date(isoDate(day).getTime()+amount*86400000).toISOString().slice(0,10)}
+function displayDate(day){return dateFormat.format(isoDate(day))}
+function dateRangeLabel(start,end){return start===end?displayDate(start):displayDate(start)+' – '+displayDate(end)}
+let lastAnalytics=null,previousPeriod=null,requestGeneration=0;
+function status(message='',error=false){analyticsStatus.textContent=message;analyticsStatus.dataset.error=String(error)}
+function filterState(){return {period:analyticsPeriod.value,single:singleDate.value,start:startDate.value,end:endDate.value}}
+function showDateControls(){
+ const v=analyticsPeriod.value,today=cyprusToday();
+ singleDate.max=startDate.max=endDate.max=today;
+ $('#analytics-single-controls').hidden=v!=='single';
+ $('#analytics-custom-controls').hidden=v!=='custom';
+ $('#analytics-next-day').disabled=!singleDate.value||singleDate.value>=today;
+ backRange.hidden=!previousPeriod;
+}
+function applyState(state){
+ analyticsPeriod.value=state.period;singleDate.value=state.single||cyprusToday();startDate.value=state.start||cyprusToday();endDate.value=state.end||cyprusToday();showDateControls();
+}
+function requestParams(){
+ const v=analyticsPeriod.value,today=cyprusToday();
+ if(v==='single'||v==='custom'){
+  const start=v==='single'?singleDate.value:startDate.value,end=v==='single'?singleDate.value:endDate.value;
+  if(!start||!end)throw Error('Select the date or both range dates.');
+  if(start>end)throw Error('Start date must be on or before end date.');
+  if(end>today)throw Error('End date cannot be in the future.');
+  if((isoDate(end)-isoDate(start))/86400000+1>366)throw Error('Choose a period of no more than 366 days.');
+  return new URLSearchParams({start,end,bucket:'day'});
+ }
+ const presets={day7:{days:7,bucket:'day'},day30:{days:30,bucket:'day'},week12:{days:84,bucket:'week'},month12:{days:365,bucket:'month'}};
+ return new URLSearchParams(presets[v]||presets.day30);
+}
+function clearAnalytics(){
+ $('#analytics-views').textContent='—';$('#analytics-visitors').textContent='—';$('#analytics-top-page').textContent='—';$('#analytics-top-count').textContent='';$('#analytics-top-source').textContent='—';
+ for(const key of ['pages','sources','devices','countries','cities'])$('#analytics-'+key).textContent='—';
+ $('#analytics-chart').innerHTML='';$('#analytics-range-label').textContent='Selected period';
+}
+function renderChart(d){
+ const daily=d.daily||[],max=Math.max(...daily.map(x=>Number(x.views)||0),1),mode=d.bucket||'day';
+ $('#analytics-chart-title').textContent=(mode==='week'?'Weekly':mode==='month'?'Monthly':'Daily')+' page views';
+ $('#analytics-chart-hint').textContent=mode==='day'?'Select a bar to see traffic for that day.':'Select a bar to see daily traffic within that period.';
+ const container=$('#analytics-chart');container.replaceChildren();
+ if(!daily.length){container.innerHTML='<p class="hint">No page views recorded for this period yet.</p>';return}
+ for(const x of daily){
+  const views=Number(x.views)||0,btn=document.createElement('button'),dateLabel=mode==='month'?monthFormat.format(isoDate(x.day)):shortDateFormat.format(isoDate(x.start));
+  btn.type='button';btn.className='analytics-day';btn.dataset.start=x.start;btn.dataset.end=x.end;btn.dataset.zero=String(views===0);
+  const readable=dateRangeLabel(x.start,x.end)+': '+views.toLocaleString()+' page views';
+  btn.title=readable;btn.setAttribute('aria-label',readable+'. View traffic.');
+  const track=document.createElement('span');track.className='analytics-day-track';
+  const bar=document.createElement('i');bar.style.setProperty('--bar-height',Math.max(0,views/max*100)+'%');track.append(bar);
+  const count=document.createElement('span');count.className='analytics-day-count';count.textContent=views.toLocaleString();
+  const label=document.createElement('small');label.textContent=dateLabel;
+  btn.append(track,count,label);container.append(btn);
+ }
+ container.scrollLeft=container.scrollWidth;
+}
+async function loadAnalytics(){
+ let params;const id=++requestGeneration;
+ try{params=requestParams()}catch(e){$('#analytics').setAttribute('aria-busy','false');status(e.message,true);return}
+ status('Loading selected traffic…');$('#analytics').setAttribute('aria-busy','true');clearAnalytics();
+ try{
+  const d=await req('/api/analytics/summary?'+params.toString());if(id!==requestGeneration)return;
+  if(!d.start||!d.end||!d.daily?.every(x=>x.start&&x.end))throw Error('The date-range reporting update is still deploying. Please refresh shortly.');
+  lastAnalytics=d;$('#analytics-range-label').textContent=dateRangeLabel(d.start,d.end);
+  $('#analytics-views').textContent=Number(d.totalViews||0).toLocaleString();$('#analytics-visitors').textContent=Number(d.uniqueVisitors||0).toLocaleString();
+  const top=d.pages[0];$('#analytics-top-page').textContent=top?top.page:'—';$('#analytics-top-count').textContent=top?Number(top.views).toLocaleString()+' views':'';
+  $('#analytics-top-source').textContent=d.sources[0]?.source||'—';
+  renderChart(d);renderBars($('#analytics-pages'),d.pages,'page','views');renderBars($('#analytics-sources'),d.sources,'source','views');renderBars($('#analytics-devices'),d.devices,'device','views');renderLocations(d.locations);
+  status(Number(d.totalViews)===0?'No traffic recorded for these dates.':'');showDateControls();
+ }catch(e){if(id!==requestGeneration)return;status(e.message,true);$('#analytics-chart').innerHTML='<p class="hint">'+escapeHtml(e.message)+'</p>';renderLocations(null)}
+ finally{if(id===requestGeneration)$('#analytics').setAttribute('aria-busy','false')}
+}
+analyticsPeriod.addEventListener('change',()=>{
+ previousPeriod=null;const today=cyprusToday();
+ if(analyticsPeriod.value==='single'){singleDate.value=today;showDateControls();loadAnalytics()}
+ else if(analyticsPeriod.value==='custom'){
+  ++requestGeneration;$('#analytics').setAttribute('aria-busy','false');
+  startDate.value=lastAnalytics?.start||shiftDay(today,-29);endDate.value=lastAnalytics?.end||today;
+  showDateControls();status('Choose your start and end dates, then select Apply range.');
+ }else{showDateControls();loadAnalytics()}
+});
+singleDate.addEventListener('change',()=>{showDateControls();loadAnalytics()});
+$('#analytics-prev-day').addEventListener('click',()=>{singleDate.value=shiftDay(singleDate.value||cyprusToday(),-1);showDateControls();loadAnalytics()});
+$('#analytics-next-day').addEventListener('click',()=>{const next=shiftDay(singleDate.value||cyprusToday(),1);if(next<=cyprusToday()){singleDate.value=next;showDateControls();loadAnalytics()}});
+$('#analytics-apply-range').addEventListener('click',loadAnalytics);
+$('#analytics-chart').addEventListener('click',event=>{
+ const btn=event.target.closest('button.analytics-day');if(!btn)return;
+ const start=btn.dataset.start,end=btn.dataset.end;
+ if(analyticsPeriod.value==='single'&&start===singleDate.value&&end===start)return;
+ if(!previousPeriod)previousPeriod=filterState();
+ if(start===end){analyticsPeriod.value='single';singleDate.value=start}
+ else{analyticsPeriod.value='custom';startDate.value=start;endDate.value=end}
+ showDateControls();loadAnalytics();
+});
+backRange.addEventListener('click',()=>{if(!previousPeriod)return;const state=previousPeriod;previousPeriod=null;applyState(state);loadAnalytics()});
+const initialToday=cyprusToday();singleDate.value=initialToday;startDate.value=shiftDay(initialToday,-29);endDate.value=initialToday;showDateControls();
+const diagnosticButton=$('#analytics-diagnostic-button');if(diagnosticButton)diagnosticButton.addEventListener('click',runAnalyticsDiagnostic);document.addEventListener('maispa-auth-ready',()=>{initSEO();loadAnalytics()});document.querySelectorAll('.nav-item[data-panel="seo"],.nav-item[data-panel="analytics"]').forEach(b=>b.addEventListener('click',()=>b.dataset.panel==='seo'?initSEO():loadAnalytics()));})();
