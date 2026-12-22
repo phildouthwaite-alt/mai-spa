@@ -1,12 +1,17 @@
 (()=>{
  const banner=document.querySelector('.opening-announcement');if(!banner)return;
+ const header=document.querySelector('.approved-header'),menu=header?.querySelector('.approved-menu-toggle');
  const html=document.documentElement,storage='maispa-public-language';
  const localeNames={en:'English',el:'Ελληνικά (Greek)',th:'ไทย (Thai)',ru:'Русский (Russian)',de:'Deutsch (German)',fr:'Français (French)',browser:'Other languages — browser translation'};
  const wrapper=document.createElement('label');wrapper.className='site-language-control notranslate';wrapper.setAttribute('translate','no');
- const label=document.createElement('span');label.textContent='Language';
+ const label=document.createElement('span');label.className='site-language-current';label.setAttribute('aria-hidden','true');label.textContent='EN';
+ const shortNames={en:'English',el:'Ελληνικά',th:'ไทย',ru:'Русский',de:'Deutsch',fr:'Français',browser:'Other languages'};
+ const full=document.createElement('span');full.className='site-language-name';full.setAttribute('aria-hidden','true');full.textContent='English';
+ const updateDisplay=value=>{label.textContent=value==='browser'?'…':value.toUpperCase();full.textContent=shortNames[value]||'English';};
  const select=document.createElement('select');select.setAttribute('aria-label','Website language');select.id='site-language';
  for(const [value,name] of Object.entries(localeNames)){const o=document.createElement('option');o.value=value;o.textContent=name;select.append(o)}
- wrapper.append(label,select);banner.append(wrapper);
+ wrapper.append(label,full,select);
+ if(header&&menu){header.insertBefore(wrapper,menu);header.classList.add('language-in-header');}else{banner.append(wrapper);}
  const note=document.createElement('div');note.className='site-language-note notranslate';note.setAttribute('translate','no');note.setAttribute('role','status');note.hidden=true;banner.after(note);
  const ignored='script,style,noscript,template,svg,input,textarea,[contenteditable],.notranslate,[translate="no"]';
  const original=new WeakMap(),applied=new WeakMap(),attrOriginal=new WeakMap();
@@ -51,14 +56,15 @@
  const observer=new MutationObserver(()=>{if(language==='en'||language==='browser'||queued)return;queued=true;queueMicrotask(()=>{queued=false;observer.disconnect();translate();observe()})});
  const observe=()=>observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','placeholder','alt']});
  async function setLanguage(value){
-  const current=++generation;observer.disconnect();select.value=value;
+  const current=++generation;observer.disconnect();
   if(!Object.hasOwn(localeNames,value))value='en';
+  select.value=value;updateDisplay(value);
   if(value!=='en'&&value!=='browser'&&!packs){
    note.hidden=false;note.textContent='Loading languages…';
-   try{const r=await fetch('/site-languages.json?v=20261222-story-2',{cache:'force-cache'});if(!r.ok)throw Error();packs=await r.json()}catch{if(current===generation){select.value='en';note.textContent='Translations could not load. Please try your browser’s Translate option.';language='en';dict=new Map();translate();html.classList.remove('maispa-readable-home');html.lang='en'}return}
+   try{const r=await fetch('/site-languages.json?v=20261222-story-2',{cache:'force-cache'});if(!r.ok)throw Error();packs=await r.json()}catch{if(current===generation){select.value='en';updateDisplay('en');note.textContent='Translations could not load. Please try your browser’s Translate option.';language='en';dict=new Map();translate();html.classList.remove('maispa-readable-home');html.lang='en'}return}
   }
   if(current!==generation)return;
-  language=value;dict=dictionary(value);label.textContent=lookup('Language');
+  language=value;dict=dictionary(value);
   translate();
   html.lang=value==='browser'?'en':value;html.classList.toggle('maispa-readable-home',value!=='en');
   note.hidden=value!=='browser';
