@@ -11,7 +11,7 @@
  const select=document.createElement('select');select.setAttribute('aria-label','Website language');select.id='site-language';
  for(const [value,name] of Object.entries(localeNames)){const o=document.createElement('option');o.value=value;o.textContent=name;select.append(o)}
  wrapper.append(label,full,select);
- if(header&&menu){header.insertBefore(wrapper,menu);header.classList.add('language-in-header');}else{banner.append(wrapper);}
+ if(header&&menu){const desktop=window.matchMedia('(min-width:901px)');const placeLanguage=()=>{if(desktop.matches)header.append(wrapper);else header.insertBefore(wrapper,menu);};placeLanguage();desktop.addEventListener('change',placeLanguage);header.classList.add('language-in-header');}else{banner.append(wrapper);}
  const note=document.createElement('div');note.className='site-language-note notranslate';note.setAttribute('translate','no');note.setAttribute('role','status');note.hidden=true;banner.after(note);
  const ignored='script,style,noscript,template,svg,input,textarea,[contenteditable],.notranslate,[translate="no"]';
  const original=new WeakMap(),applied=new WeakMap(),attrOriginal=new WeakMap();
