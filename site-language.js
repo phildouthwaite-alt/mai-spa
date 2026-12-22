@@ -55,10 +55,10 @@
   if(!Object.hasOwn(localeNames,value))value='en';
   if(value!=='en'&&value!=='browser'&&!packs){
    note.hidden=false;note.textContent='Loading languages…';
-   try{const r=await fetch('/site-languages.json?v=20261222-1',{cache:'force-cache'});if(!r.ok)throw Error();packs=await r.json()}catch{if(current===generation){select.value='en';note.textContent='Translations could not load. Please try your browser’s Translate option.';language='en';dict=new Map();translate();html.classList.remove('maispa-readable-home');html.lang='en'}return}
+   try{const r=await fetch('/site-languages.json?v=20261222-story-2',{cache:'force-cache'});if(!r.ok)throw Error();packs=await r.json()}catch{if(current===generation){select.value='en';note.textContent='Translations could not load. Please try your browser’s Translate option.';language='en';dict=new Map();translate();html.classList.remove('maispa-readable-home');html.lang='en'}return}
   }
   if(current!==generation)return;
-  language=value;dict=dictionary(value);
+  language=value;dict=dictionary(value);label.textContent=lookup('Language');
   translate();
   html.lang=value==='browser'?'en':value;html.classList.toggle('maispa-readable-home',value!=='en');
   note.hidden=value!=='browser';
