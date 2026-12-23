@@ -125,7 +125,7 @@ const publicBookingParts=d=>Object.fromEntries(publicBookingFormatter.formatToPa
 const publicBookingDay=p=>p.year+'-'+p.month+'-'+p.day;
 function publicSlotAllowed(date,duration,now=Date.now()){
  const p=publicBookingParts(date),h=Number(p.hour),m=Number(p.minute);
- return publicBookingDay(p)>=PUBLIC_OPENING_DATE&&p.weekday!=='Sun'&&h>=9&&h<19&&m%PUBLIC_SLOT_MINUTES===0&&Number(p.second)===0&&date.getUTCMilliseconds()===0&&h*60+m+duration<=19*60&&date.getTime()>=now+30*60000&&date.getTime()<=now+PUBLIC_BOOKING_HORIZON;
+ return publicBookingDay(p)>=PUBLIC_OPENING_DATE&&h>=10&&h<19&&m%PUBLIC_SLOT_MINUTES===0&&Number(p.second)===0&&date.getUTCMilliseconds()===0&&h*60+m+duration<=19*60&&date.getTime()>=now+30*60000&&date.getTime()<=now+PUBLIC_BOOKING_HORIZON;
 }
 async function api(req,env,url){
  // Apply the approved menu release before any treatment or booking API reads it.
@@ -279,7 +279,7 @@ async function api(req,env,url){
    if(busy.some(b=>t<b.end&&t+duration*60000>b.start))continue;
    slots.push({value:d.toISOString(),label:String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')});
   }
-  return json({slots,openingDate:PUBLIC_OPENING_DATE,openingHours:'Monday–Saturday, 09:00–19:00',timezone:'Europe/Nicosia'});
+  return json({slots,openingDate:PUBLIC_OPENING_DATE,openingHours:'Monday–Sunday, 10:00–19:00',timezone:'Europe/Nicosia'});
  }
  if(url.pathname==='/api/booking-requests'&&req.method==='POST'){
   if(!sameOrigin(req))return json({error:'Invalid origin'},403);

@@ -61,7 +61,7 @@
   select.value=value;updateDisplay(value);
   if(value!=='en'&&value!=='browser'&&!packs){
    note.hidden=false;note.textContent='Loading languages…';
-   try{const r=await fetch('/site-languages.json?v=20261222-story-2',{cache:'force-cache'});if(!r.ok)throw Error();packs=await r.json()}catch{if(current===generation){select.value='en';updateDisplay('en');note.textContent='Translations could not load. Please try your browser’s Translate option.';language='en';dict=new Map();translate();html.classList.remove('maispa-readable-home');html.lang='en'}return}
+   try{const r=await fetch('/site-languages.json?v=20261223-hours',{cache:'force-cache'});if(!r.ok)throw Error();packs=await r.json()}catch{if(current===generation){select.value='en';updateDisplay('en');note.textContent='Translations could not load. Please try your browser’s Translate option.';language='en';dict=new Map();translate();html.classList.remove('maispa-readable-home');html.lang='en'}return}
   }
   if(current!==generation)return;
   language=value;dict=dictionary(value);
